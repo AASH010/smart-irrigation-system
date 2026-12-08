@@ -21,7 +21,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-BROKER = os.getenv("MQTT_BROKER", "broker.hivemq.com")
+BROKER = os.getenv("MQTT_BROKER", "localhost")
 PORT = int(os.getenv("MQTT_PORT", "1883"))
 USERNAME = os.getenv("MQTT_USERNAME") or None
 PASSWORD = os.getenv("MQTT_PASSWORD") or None
@@ -34,11 +34,13 @@ TOPIC = os.getenv(
 def valid_payload(device_id=None, timestamp=None):
     """Return a payload matching the strict Telemetry model."""
     return {
+        "schema_version": 2,
         "device_id": device_id or f"ESP32-SIM-{uuid.uuid4().hex[:8]}",
         "timestamp": timestamp or int(datetime.now(timezone.utc).timestamp()),
         "sensors": {
             "soil_moisture_pct": 45.5,
             "soil_temperature_c": 26.0,
+            "soil_ec_us_cm": 1200.0,
             "soil_ph": 6.8,
             "nitrogen_mg_kg": 40.0,
             "phosphorus_mg_kg": 20.0,

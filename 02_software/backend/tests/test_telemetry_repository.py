@@ -25,11 +25,13 @@ def isolated_database_dir(tmp_path, monkeypatch):
 def valid_telemetry():
     return Telemetry.model_validate(
         {
+            "schema_version": 2,
             "device_id": "device-001",
             "timestamp": 1_797_000_000,
             "sensors": {
                 "soil_moisture_pct": 45.5,
                 "soil_temperature_c": 24.2,
+                "soil_ec_us_cm": 1200.0,
                 "soil_ph": 6.5,
                 "nitrogen_mg_kg": 20.0,
                 "phosphorus_mg_kg": 10.0,
@@ -97,11 +99,13 @@ def test_rejects_invalid_telemetry(
     isolated_database_dir,
 ):
     invalid_data = {
+        "schema_version": 2,
         "device_id": "device-001",
         "timestamp": 1_797_000_000,
         "sensors": {
             "soil_moisture_pct": 150,
             "soil_temperature_c": 24.2,
+            "soil_ec_us_cm": 1200.0,
             "soil_ph": 6.5,
             "nitrogen_mg_kg": 20.0,
             "phosphorus_mg_kg": 10.0,

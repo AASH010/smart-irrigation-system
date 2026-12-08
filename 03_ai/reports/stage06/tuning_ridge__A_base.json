@@ -1,0 +1,32 @@
+{
+ "algorithm": "ridge",
+ "feature_set": "A_base",
+ "tuned_at_horizon_min": 30,
+ "train_rows": 526729,
+ "grid": [
+  {
+   "params": {
+    "alpha": 0.01
+   },
+   "validation_mae": 6.3361,
+   "fit_seconds": 0.2
+  },
+  {
+   "params": {
+    "alpha": 1.0
+   },
+   "validation_mae": 6.3361,
+   "fit_seconds": 0.2
+  },
+  {
+   "params": {
+    "alpha": 100.0
+   },
+   "validation_mae": 6.3351,
+   "fit_seconds": 0.2
+  }
+ ],
+ "best_params": {
+  "alpha": 100.0
+ }
+}

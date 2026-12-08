@@ -35,6 +35,7 @@ env/
 *.csv
 *.xlsx
 *.parquet
+!03_ai_legacy/data/sample_*.csv
 !03_ai/data/sample_*.csv
 # Secrets and Environment Configs
 .env

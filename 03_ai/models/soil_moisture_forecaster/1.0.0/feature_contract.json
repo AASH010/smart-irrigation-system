@@ -1,0 +1,158 @@
+{
+  "contract": "aerosoil-model-feature-contract",
+  "contract_version": "1.0",
+  "model_name": "soil_moisture_forecaster",
+  "model_version": "soil_moisture_forecaster-1.0.0",
+  "model_file": "forecaster.joblib",
+  "model_sha256": "b3f77874848de3192d1f6bb9c60e303d7f0b9a6d70a92ab10bf36d66cf251a90",
+  "task": "regression: soil moisture N minutes ahead",
+  "horizons_min": [
+    15,
+    30,
+    60
+  ],
+  "target": "predicted change in moisture (percentage points); forecast = current + change, clipped to 0-100",
+  "features": [
+    {
+      "name": "soil_moisture_pct",
+      "unit": "%",
+      "definition": "latest soil moisture reading at time t",
+      "source": "telemetry sensors.soil_moisture_pct (latest reading)",
+      "null_allowed": false,
+      "training_min": 0.0,
+      "training_max": 95.2
+    },
+    {
+      "name": "soil_temperature_c",
+      "unit": "degC",
+      "definition": "latest soil temperature reading at time t",
+      "source": "telemetry sensors.soil_temperature_c (latest reading)",
+      "null_allowed": false,
+      "training_min": 4.42,
+      "training_max": 43.4
+    },
+    {
+      "name": "pump_state",
+      "unit": "0/1",
+      "definition": "pump state reported in the reading at time t",
+      "source": "telemetry actuators.pump_state (latest reading)",
+      "null_allowed": false,
+      "training_min": 0.0,
+      "training_max": 1.0
+    },
+    {
+      "name": "moisture_change_5m",
+      "unit": "%-points",
+      "definition": "moisture(t) - moisture of the latest reading at or before t-5 min",
+      "source": "computed by the backend from the telemetry history, timestamps in seconds",
+      "null_allowed": false,
+      "training_min": -8.1,
+      "training_max": 29.8
+    },
+    {
+      "name": "moisture_change_15m",
+      "unit": "%-points",
+      "definition": "moisture(t) - moisture of the latest reading at or before t-15 min",
+      "source": "computed by the backend from the telemetry history, timestamps in seconds",
+      "null_allowed": false,
+      "training_min": -18.6,
+      "training_max": 50.2
+    },
+    {
+      "name": "moisture_rate_5m_pct_per_min",
+      "unit": "%-points/min",
+      "definition": "that change divided by the real elapsed minutes between the two timestamps",
+      "source": "computed by the backend from the telemetry history, timestamps in seconds",
+      "null_allowed": false,
+      "training_min": -1.3538,
+      "training_max": 5.16
+    },
+    {
+      "name": "moisture_rate_15m_pct_per_min",
+      "unit": "%-points/min",
+      "definition": "that change divided by the real elapsed minutes between the two timestamps",
+      "source": "computed by the backend from the telemetry history, timestamps in seconds",
+      "null_allowed": false,
+      "training_min": -1.172,
+      "training_max": 3.3467
+    },
+    {
+      "name": "minutes_since_last_watering",
+      "unit": "min",
+      "definition": "minutes since pump_state was last observed ON (0 while ON); if never ON since the first reading: minutes since the first reading (censored)",
+      "source": "computed by the backend from the telemetry history, timestamps in seconds",
+      "null_allowed": false,
+      "training_min": 0.0,
+      "training_max": 419.9833
+    },
+    {
+      "name": "no_watering_in_history",
+      "unit": "0/1",
+      "definition": "1 when minutes_since_last_watering is censored",
+      "source": "computed by the backend from the telemetry history, timestamps in seconds",
+      "null_allowed": false,
+      "training_min": 0.0,
+      "training_max": 1.0
+    },
+    {
+      "name": "pump_state_duration_min",
+      "unit": "min",
+      "definition": "minutes since pump_state last changed (or since the first reading)",
+      "source": "computed by the backend from the telemetry history, timestamps in seconds",
+      "null_allowed": false,
+      "training_min": 0.0,
+      "training_max": 419.9833
+    },
+    {
+      "name": "pump_state_duration_censored",
+      "unit": "0/1",
+      "definition": "1 when the pump state has not changed since the first reading",
+      "source": "computed by the backend from the telemetry history, timestamps in seconds",
+      "null_allowed": false,
+      "training_min": 0.0,
+      "training_max": 1.0
+    },
+    {
+      "name": "moisture_margin_to_start_pct",
+      "unit": "%-points",
+      "definition": "soil_moisture_pct - moisture_start_pct of the active plant profile",
+      "source": "derived at inference from the latest moisture reading and the active plant profile thresholds",
+      "null_allowed": false,
+      "training_min": -55.0,
+      "training_max": 65.5
+    },
+    {
+      "name": "moisture_margin_to_stop_pct",
+      "unit": "%-points",
+      "definition": "moisture_stop_pct of the active plant profile - soil_moisture_pct",
+      "source": "derived at inference from the latest moisture reading and the active plant profile thresholds",
+      "null_allowed": false,
+      "training_min": -31.900000000000006,
+      "training_max": 95.0
+    }
+  ],
+  "feature_order_is_significant": true,
+  "plant_profile_inputs": [
+    "moisture_start_pct",
+    "moisture_stop_pct"
+  ],
+  "missing_value_policy": "no feature may be null, NaN or infinite; the caller must show 'no forecast' instead of guessing",
+  "history_rules": "features use readings with timestamp <= now only; lookbacks use the latest reading at or before now - w minutes, tolerance 1.5 x the telemetry interval, never interpolated (dataset feature_contract.json time_rules)",
+  "not_model_inputs": [
+    "soil_ph",
+    "soil_ec_us_cm",
+    "nitrogen_mg_kg",
+    "phosphorus_mg_kg",
+    "potassium_mg_kg",
+    "descriptive plant profile fields"
+  ],
+  "dataset_version": "dataset-1.0.0",
+  "training_environment": {
+    "python": "3.12.3",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "joblib": "1.6.0"
+  },
+  "limits": "trained on simulator data only; not evidence of real agronomic efficiency until validated on documented real sensor data"
+}

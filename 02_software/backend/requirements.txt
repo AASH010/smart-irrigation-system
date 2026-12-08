@@ -12,3 +12,9 @@ httpx>=0.27.0
 
 # Testing
 pytest>=9.0
+
+# AI inference (03_ai_legacy). scikit-learn is pinned to the version the model was trained with.
+scikit-learn==1.6.1
+joblib>=1.4
+numpy>=1.26,<3
+pandas>=2.2

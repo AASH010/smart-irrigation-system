@@ -223,6 +223,7 @@ def normalize_payload(payload):
     root_sensor_names = {
         "soil_moisture_pct",
         "soil_temperature_c",
+        "soil_ec_us_cm",
         "soil_ph",
         "nitrogen_mg_kg",
         "phosphorus_mg_kg",
@@ -251,6 +252,10 @@ def normalize_payload(payload):
                 "soil_moisture": "soil_moisture_pct",
                 "soil_moisture_percent": "soil_moisture_pct",
                 "soil_temperature": "soil_temperature_c",
+                "soil_ec": "soil_ec_us_cm",
+                "ec": "soil_ec_us_cm",
+                "ec_us_cm": "soil_ec_us_cm",
+                "electrical_conductivity": "soil_ec_us_cm",
                 "soil_ph_value": "soil_ph",
                 "nitrogen": "nitrogen_mg_kg",
                 "phosphorus": "phosphorus_mg_kg",
@@ -277,6 +282,16 @@ def normalize_payload(payload):
                 "pumpState": "pump_state",
             },
         )
+
+    # Upgrade a message written before schema v2 (no schema_version field).
+    # A pre-v2 device had no EC sensor value to send, so EC is recorded as
+    # null ("not available"), never as zero. A message that already declares
+    # a schema_version is left untouched and validated as it is.
+    if "schema_version" not in data:
+        data["schema_version"] = 2
+
+        if isinstance(data.get("sensors"), dict):
+            data["sensors"].setdefault("soil_ec_us_cm", None)
 
     return data
 
@@ -327,6 +342,50 @@ def _process_payload(raw_record):
     return telemetry.model_dump(), result
 
 
+def _report_lineage(record, status, audit):
+    """Best-effort data-lineage update for a terminal outcome (never raises)."""
+    states = {
+        "saved": "REPAIR_SAVED_TO_DATASET",
+        "duplicate": "DUPLICATE",
+        "invalid": "INVALID",
+        "conflict": "CONFLICT",
+    }
+
+    if status not in states:
+        return  # "retry" is not terminal
+
+    try:
+        from services import lineage
+
+        envelope = record if isinstance(record, dict) else {}
+        device_id = audit.get("device_id")
+        timestamp = audit.get("timestamp")
+        row_id = database_file = None
+
+        if status == "saved":
+            row_id, database_file = lineage.lookup_primary_ref(
+                device_id, timestamp
+            )
+
+        lineage.transition(
+            envelope.get("lineage_id"),
+            states[status],
+            reason=audit.get("reason"),
+            device_id=device_id,
+            telemetry_timestamp=timestamp,
+            primary_row_id=row_id,
+            primary_database_file=database_file,
+            raw_record_id=envelope.get("raw_record_id"),
+            component="invalid_processor",
+            details={
+                "source_id": audit.get("source_id"),
+                "source_file": audit.get("source_file"),
+            },
+        )
+    except Exception as exc:  # noqa: BLE001 - lineage must never break repair
+        print(f"[PROCESSOR] Lineage update skipped: {exc}")
+
+
 def process_invalid_record(file_path, line_number, raw_line):
     """
     Process one invalid JSONL record.
@@ -340,6 +399,8 @@ def process_invalid_record(file_path, line_number, raw_line):
         line_number,
         raw_line,
     )
+
+    record = None
 
     try:
         record = json.loads(raw_line)
@@ -410,6 +471,8 @@ def process_invalid_record(file_path, line_number, raw_line):
     except OSError as exc:
         print(f"[PROCESSOR] Audit write failed: {exc}")
         return "retry"
+
+    _report_lineage(record, status, audit)
 
     print(
         f"[PROCESSOR] {status.upper()} "

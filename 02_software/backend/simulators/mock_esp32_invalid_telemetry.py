@@ -1,5 +1,6 @@
 
 import json
+import os
 import random
 import time
 import uuid
@@ -9,9 +10,10 @@ import paho.mqtt.client as mqtt
 
 
 # MQTT Configuration
-BROKER = "broker.hivemq.com"
-PORT = 1883
-TOPIC = "smart-irrigation/telemetry"
+# Same variables as the subscriber (see config.py).
+BROKER = os.getenv("MQTT_BROKER", os.getenv("MQTT_BROKER_HOST", "localhost"))
+PORT = int(os.getenv("MQTT_PORT", os.getenv("MQTT_BROKER_PORT", "1883")))
+TOPIC = os.getenv("MQTT_TELEMETRY_TOPIC", os.getenv("MQTT_TOPIC", "smart-irrigation/telemetry"))
 
 DEVICE_ID = "ESP32-MOCK-INVALID"
 INTERVAL_SECONDS = 2

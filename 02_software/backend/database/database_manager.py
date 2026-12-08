@@ -110,6 +110,7 @@ def _create_schema(path):
                 soil_moisture_pct REAL NOT NULL,
                 soil_temperature_c REAL NOT NULL,
                 soil_ph REAL NOT NULL,
+                soil_ec_us_cm REAL,
                 nitrogen_mg_kg REAL,
                 phosphorus_mg_kg REAL,
                 potassium_mg_kg REAL,
@@ -117,6 +118,25 @@ def _create_schema(path):
                     CHECK (pump_state IN (0, 1)),
                 UNIQUE (device_id, timestamp)
             )
+            """
+        )
+        # Databases created before schema v2 have no EC column: add it.
+        # Old rows keep NULL, which correctly means "not available".
+        existing_columns = {
+            row[1]
+            for row in connection.execute("PRAGMA table_info(telemetry)")
+        }
+
+        if "soil_ec_us_cm" not in existing_columns:
+            connection.execute(
+                "ALTER TABLE telemetry ADD COLUMN soil_ec_us_cm REAL"
+            )
+
+        # Time-range queries without a device filter (API history) use this.
+        connection.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_telemetry_timestamp
+            ON telemetry (timestamp)
             """
         )
         connection.commit()

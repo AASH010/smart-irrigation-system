@@ -20,7 +20,7 @@ env_example = BACKEND_DIR / ".env.example"
 
 load_dotenv(env_file if env_file.exists() else env_example)
 
-BROKER = os.getenv("MQTT_BROKER", "broker.hivemq.com")
+BROKER = os.getenv("MQTT_BROKER", "localhost")
 PORT = int(os.getenv("MQTT_PORT", "1883"))
 USERNAME = os.getenv("MQTT_USERNAME", "").strip()
 PASSWORD = os.getenv("MQTT_PASSWORD", "")

@@ -1,17 +1,23 @@
-
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "AeroSoil Telemetry Schema",
-  "description": "Standard JSON structure for AeroSoil smart irrigation sensor telemetry.",
+  "$id": "https://aerosoil.local/schemas/telemetry.v2.schema.json",
+  "title": "AeroSoil Telemetry Schema v2",
+  "description": "Single source of truth for one telemetry message. The hardware converts raw sensor readings (SN-3002-TR-ECTH over Modbus RTU) into exactly this shape; the backend, the simulator and the AI feature mapping must all agree with it. Keywords starting with x- are project metadata, not validation rules.",
+  "x-schema-version": 2,
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "schema_version",
     "device_id",
     "timestamp",
     "sensors",
     "actuators"
   ],
   "properties": {
+    "schema_version": {
+      "const": 2,
+      "description": "Version of this schema. Lets the backend recognise old and new message formats."
+    },
     "device_id": {
       "type": "string",
       "minLength": 1,
@@ -20,7 +26,10 @@
     "timestamp": {
       "type": "integer",
       "minimum": 1,
-      "description": "Unix timestamp in seconds."
+      "x-unit": "s (Unix time, UTC)",
+      "description": "Time of the reading as a Unix timestamp in seconds (UTC). Provided by the ESP32 after NTP synchronisation (time_manager). Never the time the backend received the message.",
+      "x-source": "NTP (SNTP) synchronised by the firmware's time_manager",
+      "x-validity": "The firmware must not publish telemetry until the first successful NTP sync; an unsynchronised ESP32 clock reports a date near 1970."
     },
     "sensors": {
       "type": "object",
@@ -28,6 +37,7 @@
       "required": [
         "soil_moisture_pct",
         "soil_temperature_c",
+        "soil_ec_us_cm",
         "soil_ph",
         "nitrogen_mg_kg",
         "phosphorus_mg_kg",
@@ -38,32 +48,76 @@
           "type": "number",
           "minimum": 0,
           "maximum": 100,
-          "description": "Soil moisture percentage."
+          "x-unit": "%",
+          "x-source": "SN-3002-TR-ECTH",
+          "x-hardware-conversion": "raw register value / 10",
+          "description": "Soil moisture. Never null: a reading without moisture is not sent."
         },
         "soil_temperature_c": {
           "type": "number",
-          "description": "Soil temperature in degrees Celsius."
+          "minimum": -40,
+          "maximum": 80,
+          "x-unit": "degC",
+          "x-source": "SN-3002-TR-ECTH",
+          "x-hardware-conversion": "raw register value / 10",
+          "description": "Soil temperature. Sensor measuring range -40 to 80 degC."
+        },
+        "soil_ec_us_cm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 20000,
+          "x-unit": "uS/cm",
+          "x-source": "SN-3002-TR-ECTH",
+          "x-hardware-conversion": "none: direct register value, NOT divided by 10",
+          "description": "Electrical conductivity of the soil, or null if unavailable. Sensor measuring range 0 to 20000. Null means 'not available', never zero."
         },
         "soil_ph": {
           "type": "number",
           "minimum": 0,
           "maximum": 14,
-          "description": "Soil pH value."
+          "x-unit": "pH",
+          "x-source": "SN-3002-TR-ECTH",
+          "x-hardware-conversion": "raw register value / 10",
+          "description": "Soil pH over the full pH scale (0 to 14). The sensor itself measures 3.0 to 9.0, but the schema deliberately accepts the whole scale."
         },
         "nitrogen_mg_kg": {
-          "type": ["number", "null"],
+          "type": [
+            "number",
+            "null"
+          ],
           "minimum": 0,
-          "description": "Soil nitrogen concentration in mg/kg, or null if unavailable."
+          "maximum": 1999,
+          "x-unit": "mg/kg",
+          "x-source": "SN-3002-TR-ECTH",
+          "x-hardware-conversion": "none: direct register value",
+          "description": "Soil nitrogen (N), or null if unavailable. Sensor measuring range 1 to 1999."
         },
         "phosphorus_mg_kg": {
-          "type": ["number", "null"],
+          "type": [
+            "number",
+            "null"
+          ],
           "minimum": 0,
-          "description": "Soil phosphorus concentration in mg/kg, or null if unavailable."
+          "maximum": 1999,
+          "x-unit": "mg/kg",
+          "x-source": "SN-3002-TR-ECTH",
+          "x-hardware-conversion": "none: direct register value",
+          "description": "Soil phosphorus (P), or null if unavailable. Sensor measuring range 1 to 1999."
         },
         "potassium_mg_kg": {
-          "type": ["number", "null"],
+          "type": [
+            "number",
+            "null"
+          ],
           "minimum": 0,
-          "description": "Soil potassium concentration in mg/kg, or null if unavailable."
+          "maximum": 1999,
+          "x-unit": "mg/kg",
+          "x-source": "SN-3002-TR-ECTH",
+          "x-hardware-conversion": "none: direct register value",
+          "description": "Soil potassium (K), or null if unavailable. Sensor measuring range 1 to 1999."
         }
       }
     },
@@ -76,6 +130,7 @@
       "properties": {
         "pump_state": {
           "type": "boolean",
+          "x-source": "relay module (GPIO 25)",
           "description": "Reported pump state: true means ON, false means OFF."
         }
       }

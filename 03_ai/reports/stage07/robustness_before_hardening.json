@@ -1,0 +1,560 @@
+{
+ "invalid_cases": 88,
+ "refused_correctly": 74,
+ "accepted_wrongly": [
+  "thresholds outside 0-100",
+  "soil_temperature_c far outside schema range (500)",
+  "soil_temperature_c below schema range (-90)",
+  "pump_state not 0/1 (2)",
+  "pump_state not 0/1 (0.5)",
+  "no_watering_in_history not 0/1",
+  "pump_state_duration_censored not 0/1",
+  "negative minutes_since_last_watering",
+  "negative pump_state_duration_min",
+  "moisture_change_5m impossible (+1e6)",
+  "moisture_change_15m impossible (-1e6)",
+  "moisture_rate_5m impossible (1e6)",
+  "moisture change larger than 100 points",
+  "soil_moisture_pct is a boolean"
+ ],
+ "valid_edge_cases": 14,
+ "valid_edge_ok": 14,
+ "valid_edge_failed": [],
+ "details": [
+  {
+   "case": "missing soil_moisture_pct",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "soil_moisture_pct is null",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "soil_moisture_pct is NaN",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "soil_moisture_pct is +inf",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "soil_moisture_pct is a numeric string",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "missing soil_temperature_c",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "soil_temperature_c is null",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "soil_temperature_c is NaN",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "soil_temperature_c is +inf",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "soil_temperature_c is a numeric string",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "missing pump_state",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "pump_state is null",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "pump_state is NaN",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "pump_state is +inf",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "pump_state is a numeric string",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "missing moisture_change_5m",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_change_5m is null",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_change_5m is NaN",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_change_5m is +inf",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_change_5m is a numeric string",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "missing moisture_change_15m",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_change_15m is null",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_change_15m is NaN",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_change_15m is +inf",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_change_15m is a numeric string",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "missing moisture_rate_5m_pct_per_min",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_rate_5m_pct_per_min is null",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_rate_5m_pct_per_min is NaN",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_rate_5m_pct_per_min is +inf",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_rate_5m_pct_per_min is a numeric string",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "missing moisture_rate_15m_pct_per_min",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_rate_15m_pct_per_min is null",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_rate_15m_pct_per_min is NaN",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_rate_15m_pct_per_min is +inf",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_rate_15m_pct_per_min is a numeric string",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "missing minutes_since_last_watering",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "minutes_since_last_watering is null",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "minutes_since_last_watering is NaN",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "minutes_since_last_watering is +inf",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "minutes_since_last_watering is a numeric string",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "missing no_watering_in_history",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "no_watering_in_history is null",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "no_watering_in_history is NaN",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "no_watering_in_history is +inf",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "no_watering_in_history is a numeric string",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "missing pump_state_duration_min",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "pump_state_duration_min is null",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "pump_state_duration_min is NaN",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "pump_state_duration_min is +inf",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "pump_state_duration_min is a numeric string",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "missing pump_state_duration_censored",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "pump_state_duration_censored is null",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "pump_state_duration_censored is NaN",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "pump_state_duration_censored is +inf",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "pump_state_duration_censored is a numeric string",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "missing moisture_start_pct",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_start_pct is null",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_start_pct is NaN",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_start_pct is +inf",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_start_pct is a numeric string",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "missing moisture_stop_pct",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_stop_pct is null",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_stop_pct is NaN",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_stop_pct is +inf",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture_stop_pct is a numeric string",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "soil_moisture_pct below 0",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "soil_moisture_pct above 100",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "start threshold equals stop threshold",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "start threshold above stop threshold",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "thresholds outside 0-100",
+   "expected": "refuse",
+   "result": "FORECAST PRODUCED"
+  },
+  {
+   "case": "soil_temperature_c far outside schema range (500)",
+   "expected": "refuse",
+   "result": "FORECAST PRODUCED"
+  },
+  {
+   "case": "soil_temperature_c below schema range (-90)",
+   "expected": "refuse",
+   "result": "FORECAST PRODUCED"
+  },
+  {
+   "case": "pump_state not 0/1 (2)",
+   "expected": "refuse",
+   "result": "FORECAST PRODUCED"
+  },
+  {
+   "case": "pump_state not 0/1 (0.5)",
+   "expected": "refuse",
+   "result": "FORECAST PRODUCED"
+  },
+  {
+   "case": "no_watering_in_history not 0/1",
+   "expected": "refuse",
+   "result": "FORECAST PRODUCED"
+  },
+  {
+   "case": "pump_state_duration_censored not 0/1",
+   "expected": "refuse",
+   "result": "FORECAST PRODUCED"
+  },
+  {
+   "case": "negative minutes_since_last_watering",
+   "expected": "refuse",
+   "result": "FORECAST PRODUCED"
+  },
+  {
+   "case": "negative pump_state_duration_min",
+   "expected": "refuse",
+   "result": "FORECAST PRODUCED"
+  },
+  {
+   "case": "moisture_change_5m impossible (+1e6)",
+   "expected": "refuse",
+   "result": "FORECAST PRODUCED"
+  },
+  {
+   "case": "moisture_change_15m impossible (-1e6)",
+   "expected": "refuse",
+   "result": "FORECAST PRODUCED"
+  },
+  {
+   "case": "moisture_rate_5m impossible (1e6)",
+   "expected": "refuse",
+   "result": "FORECAST PRODUCED"
+  },
+  {
+   "case": "moisture change larger than 100 points",
+   "expected": "refuse",
+   "result": "FORECAST PRODUCED"
+  },
+  {
+   "case": "soil_moisture_pct is a boolean",
+   "expected": "refuse",
+   "result": "FORECAST PRODUCED"
+  },
+  {
+   "case": "unsupported horizon 45",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "unsupported horizon 0",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "unsupported horizon -30",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "horizon is a string",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "horizon is None",
+   "expected": "refuse",
+   "result": "refused"
+  },
+  {
+   "case": "moisture exactly 0",
+   "expected": "forecast",
+   "result": "forecast 0.05",
+   "warnings": []
+  },
+  {
+   "case": "moisture exactly 100",
+   "expected": "forecast",
+   "result": "forecast 92.095",
+   "warnings": [
+    "soil_moisture_pct = 100 is outside the training range [0, 95.2]",
+    "moisture_margin_to_start_pct = 70 is outside the training range [-55, 65.5]"
+   ]
+  },
+  {
+   "case": "pump_state given as boolean true",
+   "expected": "forecast",
+   "result": "forecast 39.986",
+   "warnings": []
+  },
+  {
+   "case": "pump_state given as boolean false",
+   "expected": "forecast",
+   "result": "forecast 39.986",
+   "warnings": []
+  },
+  {
+   "case": "integer inputs instead of floats",
+   "expected": "forecast",
+   "result": "forecast 39.986",
+   "warnings": []
+  },
+  {
+   "case": "moisture sitting exactly on the start threshold",
+   "expected": "forecast",
+   "result": "forecast 33.672",
+   "warnings": []
+  },
+  {
+   "case": "moisture sitting exactly on the stop threshold",
+   "expected": "forecast",
+   "result": "forecast 62.063",
+   "warnings": []
+  },
+  {
+   "case": "temperature at the schema minimum (-40)",
+   "expected": "forecast",
+   "result": "forecast 39.985",
+   "warnings": [
+    "soil_temperature_c = -40 is outside the training range [4.42, 43.4]"
+   ]
+  },
+  {
+   "case": "temperature at the schema maximum (80)",
+   "expected": "forecast",
+   "result": "forecast 39.714",
+   "warnings": [
+    "soil_temperature_c = 80 is outside the training range [4.42, 43.4]"
+   ]
+  },
+  {
+   "case": "temperature below the training range (0 C)",
+   "expected": "forecast",
+   "result": "forecast 39.985",
+   "warnings": [
+    "soil_temperature_c = 0 is outside the training range [4.42, 43.4]"
+   ]
+  },
+  {
+   "case": "temperature above the training range (50 C)",
+   "expected": "forecast",
+   "result": "forecast 39.714",
+   "warnings": [
+    "soil_temperature_c = 50 is outside the training range [4.42, 43.4]"
+   ]
+  },
+  {
+   "case": "horizon 15",
+   "expected": "forecast",
+   "result": "forecast 44.113",
+   "warnings": []
+  },
+  {
+   "case": "horizon 60",
+   "expected": "forecast",
+   "result": "forecast 32.103",
+   "warnings": []
+  },
+  {
+   "case": "extra unknown key is ignored",
+   "expected": "forecast",
+   "result": "forecast 39.986",
+   "warnings": []
+  }
+ ]
+}

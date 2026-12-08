@@ -1,0 +1,2306 @@
+{
+ "model_version": "soil_moisture_forecaster-1.0.0",
+ "holdout": "dataset-stage07-holdout",
+ "samples": 202622,
+ "experiments": 500,
+ "criteria": {
+  "meaningful_improvement": "95 % interval of the relative MAE improvement over persistence is above 10 % at every horizon (holdout)",
+  "matches_stage06_test": "holdout MAE is within 15 % (relative) of the stage 06 test MAE at every horizon",
+  "no_weak_stratum": "in every stratum with at least 200 samples the model beats persistence at every horizon",
+  "no_large_stratum_bias": "absolute bias is below 2.0 moisture points in every stratum with at least 200 samples, at every horizon",
+  "input_robustness": "every invalid input is refused with InputError and every valid boundary input returns a forecast in 0-100",
+  "batch_matches_loader": "the batch predictions used here equal Forecaster.predict on 300 random rows (same numbers as production inference)",
+  "timing_beats_trend": "for the start and the stop threshold: crossing-detection F1 is not below the linear-trend baseline and the median absolute timing error is at most 10 minutes"
+ },
+ "horizons": {
+  "15": {
+   "model": {
+    "mae": 2.0089,
+    "rmse": 3.7508,
+    "bias": 0.0673,
+    "n": 202622
+   },
+   "persistence": {
+    "mae": 5.446,
+    "rmse": 7.4968,
+    "bias": 0.6676,
+    "n": 202622
+   },
+   "improvement_vs_persistence": {
+    "relative_improvement": 0.6311,
+    "ci95": [
+     0.6154,
+     0.6457
+    ],
+    "experiments": 500
+   },
+   "stage06_test_mae": 2.0622,
+   "holdout_vs_stage06_test": -0.0258,
+   "strata": {
+    "scenario": {
+     "auto_recommend_off": {
+      "model": {
+       "mae": 1.7977,
+       "rmse": 3.4515,
+       "bias": 0.0461,
+       "n": 40532
+      },
+      "persistence": {
+       "mae": 5.1872,
+       "rmse": 7.2292,
+       "bias": 0.6314,
+       "n": 40532
+      },
+      "relative_improvement": 0.6534
+     },
+     "auto_recommend_on": {
+      "model": {
+       "mae": 1.9317,
+       "rmse": 3.6685,
+       "bias": 0.0409,
+       "n": 40514
+      },
+      "persistence": {
+       "mae": 4.9998,
+       "rmse": 7.1597,
+       "bias": 0.4823,
+       "n": 40514
+      },
+      "relative_improvement": 0.6136
+     },
+     "drying": {
+      "model": {
+       "mae": 2.5391,
+       "rmse": 4.3703,
+       "bias": 0.1617,
+       "n": 40529
+      },
+      "persistence": {
+       "mae": 7.2065,
+       "rmse": 8.9129,
+       "bias": 0.941,
+       "n": 40529
+      },
+      "relative_improvement": 0.6477
+     },
+     "normal": {
+      "model": {
+       "mae": 1.8605,
+       "rmse": 3.4765,
+       "bias": 0.1527,
+       "n": 40525
+      },
+      "persistence": {
+       "mae": 4.8922,
+       "rmse": 6.9196,
+       "bias": 0.7154,
+       "n": 40525
+      },
+      "relative_improvement": 0.6197
+     },
+     "watering": {
+      "model": {
+       "mae": 1.9157,
+       "rmse": 3.7132,
+       "bias": -0.065,
+       "n": 40522
+      },
+      "persistence": {
+       "mae": 4.9441,
+       "rmse": 7.0825,
+       "bias": 0.5677,
+       "n": 40522
+      },
+      "relative_improvement": 0.6125
+     }
+    },
+    "moisture_band": {
+     "<20": {
+      "model": {
+       "mae": 0.8616,
+       "rmse": 2.443,
+       "bias": 0.0759,
+       "n": 14389
+      },
+      "persistence": {
+       "mae": 3.2466,
+       "rmse": 6.4867,
+       "bias": -0.4485,
+       "n": 14389
+      },
+      "relative_improvement": 0.7346
+     },
+     "20-70": {
+      "model": {
+       "mae": 2.1267,
+       "rmse": 3.8795,
+       "bias": 0.0654,
+       "n": 179174
+      },
+      "persistence": {
+       "mae": 5.6348,
+       "rmse": 7.6196,
+       "bias": 0.5705,
+       "n": 179174
+      },
+      "relative_improvement": 0.6226
+     },
+     "70-85": {
+      "model": {
+       "mae": 1.5055,
+       "rmse": 2.7605,
+       "bias": 0.1329,
+       "n": 8505
+      },
+      "persistence": {
+       "mae": 5.2811,
+       "rmse": 6.5554,
+       "bias": 4.4209,
+       "n": 8505
+      },
+      "relative_improvement": 0.7149
+     },
+     ">=85": {
+      "model": {
+       "mae": 1.4502,
+       "rmse": 2.4126,
+       "bias": -0.54,
+       "n": 554
+      },
+      "persistence": {
+       "mae": 4.031,
+       "rmse": 5.0767,
+       "bias": 3.4253,
+       "n": 554
+      },
+      "relative_improvement": 0.6402
+     }
+    },
+    "pump_state": {
+     "off": {
+      "model": {
+       "mae": 1.4087,
+       "rmse": 2.9102,
+       "bias": -0.0084,
+       "n": 169308
+      },
+      "persistence": {
+       "mae": 5.2305,
+       "rmse": 7.2434,
+       "bias": 1.3902,
+       "n": 169308
+      },
+      "relative_improvement": 0.7307
+     },
+     "on": {
+      "model": {
+       "mae": 5.0597,
+       "rmse": 6.5212,
+       "bias": 0.4522,
+       "n": 33314
+      },
+      "persistence": {
+       "mae": 6.5413,
+       "rmse": 8.6709,
+       "bias": -3.0052,
+       "n": 33314
+      },
+      "relative_improvement": 0.2265
+     }
+    },
+    "pump_just_switched_(<=5min)": {
+     "yes": {
+      "model": {
+       "mae": 3.6413,
+       "rmse": 5.183,
+       "bias": 0.2059,
+       "n": 33807
+      },
+      "persistence": {
+       "mae": 6.6111,
+       "rmse": 8.6502,
+       "bias": 0.2168,
+       "n": 33807
+      },
+      "relative_improvement": 0.4492
+     },
+     "no": {
+      "model": {
+       "mae": 1.682,
+       "rmse": 3.3921,
+       "bias": 0.0395,
+       "n": 168815
+      },
+      "persistence": {
+       "mae": 5.2127,
+       "rmse": 7.2437,
+       "bias": 0.7578,
+       "n": 168815
+      },
+      "relative_improvement": 0.6773
+     }
+    },
+    "soil_temperature_c": {
+     "<15": {
+      "model": {
+       "mae": 2.0052,
+       "rmse": 3.7619,
+       "bias": 0.1245,
+       "n": 40348
+      },
+      "persistence": {
+       "mae": 5.5869,
+       "rmse": 7.5242,
+       "bias": 0.6978,
+       "n": 40348
+      },
+      "relative_improvement": 0.6411
+     },
+     "15-25": {
+      "model": {
+       "mae": 2.0482,
+       "rmse": 3.7599,
+       "bias": 0.0274,
+       "n": 73015
+      },
+      "persistence": {
+       "mae": 5.613,
+       "rmse": 7.7183,
+       "bias": 0.6371,
+       "n": 73015
+      },
+      "relative_improvement": 0.6351
+     },
+     "25-35": {
+      "model": {
+       "mae": 1.9562,
+       "rmse": 3.6737,
+       "bias": 0.0511,
+       "n": 67023
+      },
+      "persistence": {
+       "mae": 5.2209,
+       "rmse": 7.2268,
+       "bias": 0.6649,
+       "n": 67023
+      },
+      "relative_improvement": 0.6253
+     },
+     ">=35": {
+      "model": {
+       "mae": 2.0457,
+       "rmse": 3.9269,
+       "bias": 0.1433,
+       "n": 22236
+      },
+      "persistence": {
+       "mae": 5.3204,
+       "rmse": 7.5079,
+       "bias": 0.7208,
+       "n": 22236
+      },
+      "relative_improvement": 0.6155
+     }
+    },
+    "evaporation_class": {
+     "slow": {
+      "model": {
+       "mae": 1.0297,
+       "rmse": 2.3741,
+       "bias": -0.2643,
+       "n": 55106
+      },
+      "persistence": {
+       "mae": 2.5723,
+       "rmse": 4.4226,
+       "bias": 0.3051,
+       "n": 55106
+      },
+      "relative_improvement": 0.5997
+     },
+     "medium": {
+      "model": {
+       "mae": 1.778,
+       "rmse": 3.2785,
+       "bias": -0.0451,
+       "n": 66873
+      },
+      "persistence": {
+       "mae": 5.3897,
+       "rmse": 6.957,
+       "bias": 0.6254,
+       "n": 66873
+      },
+      "relative_improvement": 0.6701
+     },
+     "fast": {
+      "model": {
+       "mae": 2.8696,
+       "rmse": 4.7523,
+       "bias": 0.3871,
+       "n": 80643
+      },
+      "persistence": {
+       "mae": 7.4564,
+       "rmse": 9.3654,
+       "bias": 0.9502,
+       "n": 80643
+      },
+      "relative_improvement": 0.6151
+     }
+    },
+    "watering_gain_class": {
+     "low": {
+      "model": {
+       "mae": 2.0395,
+       "rmse": 3.6279,
+       "bias": 0.6763,
+       "n": 68902
+      },
+      "persistence": {
+       "mae": 3.9031,
+       "rmse": 5.2517,
+       "bias": 0.83,
+       "n": 68902
+      },
+      "relative_improvement": 0.4775
+     },
+     "medium": {
+      "model": {
+       "mae": 2.0612,
+       "rmse": 3.9037,
+       "bias": 0.1417,
+       "n": 66856
+      },
+      "persistence": {
+       "mae": 5.6708,
+       "rmse": 7.5596,
+       "bias": 0.6749,
+       "n": 66856
+      },
+      "relative_improvement": 0.6365
+     },
+     "high": {
+      "model": {
+       "mae": 1.9252,
+       "rmse": 3.7193,
+       "bias": -0.6347,
+       "n": 66864
+      },
+      "persistence": {
+       "mae": 6.8112,
+       "rmse": 9.206,
+       "bias": 0.4929,
+       "n": 66864
+      },
+      "relative_improvement": 0.7173
+     }
+    },
+    "sensor_noise_pct": {
+     "0.0": {
+      "model": {
+       "mae": 1.8569,
+       "rmse": 3.7129,
+       "bias": 0.0468,
+       "n": 50656
+      },
+      "persistence": {
+       "mae": 5.5537,
+       "rmse": 7.6815,
+       "bias": 0.6693,
+       "n": 50656
+      },
+      "relative_improvement": 0.6656
+     },
+     "0.05": {
+      "model": {
+       "mae": 1.8844,
+       "rmse": 3.669,
+       "bias": 0.1978,
+       "n": 50657
+      },
+      "persistence": {
+       "mae": 5.3834,
+       "rmse": 7.4773,
+       "bias": 0.7172,
+       "n": 50657
+      },
+      "relative_improvement": 0.65
+     },
+     "0.15": {
+      "model": {
+       "mae": 1.9429,
+       "rmse": 3.6318,
+       "bias": 0.0372,
+       "n": 50656
+      },
+      "persistence": {
+       "mae": 5.3836,
+       "rmse": 7.4181,
+       "bias": 0.6194,
+       "n": 50656
+      },
+      "relative_improvement": 0.6391
+     },
+     "0.4": {
+      "model": {
+       "mae": 2.3515,
+       "rmse": 3.9797,
+       "bias": -0.0127,
+       "n": 50653
+      },
+      "persistence": {
+       "mae": 5.4633,
+       "rmse": 7.4069,
+       "bias": 0.6643,
+       "n": 50653
+      },
+      "relative_improvement": 0.5696
+     }
+    },
+    "profile_start_threshold": {
+     "<25": {
+      "model": {
+       "mae": 2.0269,
+       "rmse": 3.9087,
+       "bias": 0.1131,
+       "n": 50653
+      },
+      "persistence": {
+       "mae": 5.4581,
+       "rmse": 7.7865,
+       "bias": 0.4905,
+       "n": 50653
+      },
+      "relative_improvement": 0.6286
+     },
+     "25-40": {
+      "model": {
+       "mae": 1.9186,
+       "rmse": 3.6219,
+       "bias": 0.0262,
+       "n": 77409
+      },
+      "persistence": {
+       "mae": 5.6202,
+       "rmse": 7.6823,
+       "bias": 0.6963,
+       "n": 77409
+      },
+      "relative_improvement": 0.6586
+     },
+     ">=40": {
+      "model": {
+       "mae": 2.0906,
+       "rmse": 3.7729,
+       "bias": 0.0789,
+       "n": 74560
+      },
+      "persistence": {
+       "mae": 5.257,
+       "rmse": 7.0902,
+       "bias": 0.758,
+       "n": 74560
+      },
+      "relative_improvement": 0.6023
+     }
+    },
+    "profile_hysteresis_gap": {
+     "<25": {
+      "model": {
+       "mae": 1.8738,
+       "rmse": 3.2151,
+       "bias": 0.0707,
+       "n": 69304
+      },
+      "persistence": {
+       "mae": 5.3677,
+       "rmse": 7.0658,
+       "bias": 0.5121,
+       "n": 69304
+      },
+      "relative_improvement": 0.6509
+     },
+     "25-35": {
+      "model": {
+       "mae": 2.0377,
+       "rmse": 3.848,
+       "bias": 0.0965,
+       "n": 62009
+      },
+      "persistence": {
+       "mae": 5.4731,
+       "rmse": 7.6621,
+       "bias": 0.6853,
+       "n": 62009
+      },
+      "relative_improvement": 0.6277
+     },
+     ">=35": {
+      "model": {
+       "mae": 2.1153,
+       "rmse": 4.1296,
+       "bias": 0.0386,
+       "n": 71309
+      },
+      "persistence": {
+       "mae": 5.4985,
+       "rmse": 7.7538,
+       "bias": 0.8032,
+       "n": 71309
+      },
+      "relative_improvement": 0.6153
+     }
+    }
+   }
+  },
+  "30": {
+   "model": {
+    "mae": 2.9613,
+    "rmse": 5.1858,
+    "bias": 0.0741,
+    "n": 202622
+   },
+   "persistence": {
+    "mae": 7.1587,
+    "rmse": 9.6831,
+    "bias": 1.2323,
+    "n": 202622
+   },
+   "improvement_vs_persistence": {
+    "relative_improvement": 0.5863,
+    "ci95": [
+     0.5677,
+     0.6042
+    ],
+    "experiments": 500
+   },
+   "stage06_test_mae": 3.1026,
+   "holdout_vs_stage06_test": -0.0455,
+   "strata": {
+    "scenario": {
+     "auto_recommend_off": {
+      "model": {
+       "mae": 2.6318,
+       "rmse": 4.6347,
+       "bias": 0.122,
+       "n": 40532
+      },
+      "persistence": {
+       "mae": 6.8359,
+       "rmse": 9.2427,
+       "bias": 1.1094,
+       "n": 40532
+      },
+      "relative_improvement": 0.615
+     },
+     "auto_recommend_on": {
+      "model": {
+       "mae": 2.7835,
+       "rmse": 4.9018,
+       "bias": 0.0863,
+       "n": 40514
+      },
+      "persistence": {
+       "mae": 6.8964,
+       "rmse": 9.3716,
+       "bias": 1.0175,
+       "n": 40514
+      },
+      "relative_improvement": 0.5964
+     },
+     "drying": {
+      "model": {
+       "mae": 3.7682,
+       "rmse": 6.0712,
+       "bias": 0.1067,
+       "n": 40529
+      },
+      "persistence": {
+       "mae": 8.7333,
+       "rmse": 11.1974,
+       "bias": 1.6323,
+       "n": 40529
+      },
+      "relative_improvement": 0.5685
+     },
+     "normal": {
+      "model": {
+       "mae": 2.6962,
+       "rmse": 4.8201,
+       "bias": 0.0736,
+       "n": 40525
+      },
+      "persistence": {
+       "mae": 6.4009,
+       "rmse": 8.9575,
+       "bias": 1.2815,
+       "n": 40525
+      },
+      "relative_improvement": 0.5788
+     },
+     "watering": {
+      "model": {
+       "mae": 2.9269,
+       "rmse": 5.372,
+       "bias": -0.0182,
+       "n": 40522
+      },
+      "persistence": {
+       "mae": 6.9267,
+       "rmse": 9.4834,
+       "bias": 1.1204,
+       "n": 40522
+      },
+      "relative_improvement": 0.5774
+     }
+    },
+    "moisture_band": {
+     "<20": {
+      "model": {
+       "mae": 0.9945,
+       "rmse": 2.9402,
+       "bias": 0.0007,
+       "n": 14389
+      },
+      "persistence": {
+       "mae": 3.7884,
+       "rmse": 7.4573,
+       "bias": 0.0899,
+       "n": 14389
+      },
+      "relative_improvement": 0.7375
+     },
+     "20-70": {
+      "model": {
+       "mae": 3.1321,
+       "rmse": 5.3517,
+       "bias": 0.0611,
+       "n": 179174
+      },
+      "persistence": {
+       "mae": 7.3052,
+       "rmse": 9.7168,
+       "bias": 0.9176,
+       "n": 179174
+      },
+      "relative_improvement": 0.5713
+     },
+     "70-85": {
+      "model": {
+       "mae": 2.7226,
+       "rmse": 4.6412,
+       "bias": 0.5039,
+       "n": 8505
+      },
+      "persistence": {
+       "mae": 9.7241,
+       "rmse": 12.0044,
+       "bias": 9.3664,
+       "n": 8505
+      },
+      "relative_improvement": 0.72
+     },
+     ">=85": {
+      "model": {
+       "mae": 2.4827,
+       "rmse": 4.1833,
+       "bias": -0.4191,
+       "n": 554
+      },
+      "persistence": {
+       "mae": 7.9197,
+       "rmse": 10.0279,
+       "bias": 7.7919,
+       "n": 554
+      },
+      "relative_improvement": 0.6865
+     }
+    },
+    "pump_state": {
+     "off": {
+      "model": {
+       "mae": 2.4126,
+       "rmse": 4.5511,
+       "bias": 0.0043,
+       "n": 169308
+      },
+      "persistence": {
+       "mae": 7.235,
+       "rmse": 9.7587,
+       "bias": 1.4415,
+       "n": 169308
+      },
+      "relative_improvement": 0.6665
+     },
+     "on": {
+      "model": {
+       "mae": 5.7502,
+       "rmse": 7.6352,
+       "bias": 0.4288,
+       "n": 33314
+      },
+      "persistence": {
+       "mae": 6.7707,
+       "rmse": 9.2893,
+       "bias": 0.1686,
+       "n": 33314
+      },
+      "relative_improvement": 0.1507
+     }
+    },
+    "pump_just_switched_(<=5min)": {
+     "yes": {
+      "model": {
+       "mae": 4.432,
+       "rmse": 6.2809,
+       "bias": 0.1727,
+       "n": 33807
+      },
+      "persistence": {
+       "mae": 6.6329,
+       "rmse": 9.4305,
+       "bias": 2.0749,
+       "n": 33807
+      },
+      "relative_improvement": 0.3318
+     },
+     "no": {
+      "model": {
+       "mae": 2.6668,
+       "rmse": 4.9373,
+       "bias": 0.0543,
+       "n": 168815
+      },
+      "persistence": {
+       "mae": 7.264,
+       "rmse": 9.7329,
+       "bias": 1.0635,
+       "n": 168815
+      },
+      "relative_improvement": 0.6329
+     }
+    },
+    "soil_temperature_c": {
+     "<15": {
+      "model": {
+       "mae": 2.9579,
+       "rmse": 5.1353,
+       "bias": 0.1136,
+       "n": 40348
+      },
+      "persistence": {
+       "mae": 7.4344,
+       "rmse": 9.8692,
+       "bias": 1.2611,
+       "n": 40348
+      },
+      "relative_improvement": 0.6021
+     },
+     "15-25": {
+      "model": {
+       "mae": 2.9532,
+       "rmse": 5.0255,
+       "bias": -0.0881,
+       "n": 73015
+      },
+      "persistence": {
+       "mae": 7.2977,
+       "rmse": 9.8837,
+       "bias": 1.1231,
+       "n": 73015
+      },
+      "relative_improvement": 0.5953
+     },
+     "25-35": {
+      "model": {
+       "mae": 2.9377,
+       "rmse": 5.1981,
+       "bias": 0.1435,
+       "n": 67023
+      },
+      "persistence": {
+       "mae": 6.9053,
+       "rmse": 9.3448,
+       "bias": 1.2877,
+       "n": 67023
+      },
+      "relative_improvement": 0.5746
+     },
+     ">=35": {
+      "model": {
+       "mae": 3.0655,
+       "rmse": 5.7293,
+       "bias": 0.3256,
+       "n": 22236
+      },
+      "persistence": {
+       "mae": 6.9657,
+       "rmse": 9.6783,
+       "bias": 1.3712,
+       "n": 22236
+      },
+      "relative_improvement": 0.5599
+     }
+    },
+    "evaporation_class": {
+     "slow": {
+      "model": {
+       "mae": 1.6806,
+       "rmse": 3.5755,
+       "bias": -0.4015,
+       "n": 55106
+      },
+      "persistence": {
+       "mae": 4.5669,
+       "rmse": 6.6404,
+       "bias": 0.6267,
+       "n": 55106
+      },
+      "relative_improvement": 0.632
+     },
+     "medium": {
+      "model": {
+       "mae": 2.6444,
+       "rmse": 4.5065,
+       "bias": 0.0447,
+       "n": 66873
+      },
+      "persistence": {
+       "mae": 8.0062,
+       "rmse": 9.6942,
+       "bias": 1.1651,
+       "n": 66873
+      },
+      "relative_improvement": 0.6697
+     },
+     "fast": {
+      "model": {
+       "mae": 4.0993,
+       "rmse": 6.4801,
+       "bias": 0.4234,
+       "n": 80643
+      },
+      "persistence": {
+       "mae": 8.227,
+       "rmse": 11.2926,
+       "bias": 1.7017,
+       "n": 80643
+      },
+      "relative_improvement": 0.5017
+     }
+    },
+    "watering_gain_class": {
+     "low": {
+      "model": {
+       "mae": 2.9513,
+       "rmse": 5.2581,
+       "bias": 0.8416,
+       "n": 68902
+      },
+      "persistence": {
+       "mae": 5.2707,
+       "rmse": 7.496,
+       "bias": 1.5952,
+       "n": 68902
+      },
+      "relative_improvement": 0.4401
+     },
+     "medium": {
+      "model": {
+       "mae": 3.035,
+       "rmse": 5.3078,
+       "bias": 0.1298,
+       "n": 66856
+      },
+      "persistence": {
+       "mae": 7.362,
+       "rmse": 9.7913,
+       "bias": 1.2738,
+       "n": 66856
+      },
+      "relative_improvement": 0.5877
+     },
+     "high": {
+      "model": {
+       "mae": 2.8979,
+       "rmse": 4.9833,
+       "bias": -0.7726,
+       "n": 66864
+      },
+      "persistence": {
+       "mae": 8.901,
+       "rmse": 11.418,
+       "bias": 0.8167,
+       "n": 66864
+      },
+      "relative_improvement": 0.6744
+     }
+    },
+    "sensor_noise_pct": {
+     "0.0": {
+      "model": {
+       "mae": 2.7533,
+       "rmse": 5.0041,
+       "bias": -0.06,
+       "n": 50656
+      },
+      "persistence": {
+       "mae": 7.345,
+       "rmse": 9.888,
+       "bias": 1.2464,
+       "n": 50656
+      },
+      "relative_improvement": 0.6251
+     },
+     "0.05": {
+      "model": {
+       "mae": 2.7188,
+       "rmse": 4.9387,
+       "bias": 0.2725,
+       "n": 50657
+      },
+      "persistence": {
+       "mae": 6.9937,
+       "rmse": 9.6259,
+       "bias": 1.2947,
+       "n": 50657
+      },
+      "relative_improvement": 0.6113
+     },
+     "0.15": {
+      "model": {
+       "mae": 2.8979,
+       "rmse": 5.1292,
+       "bias": 0.0415,
+       "n": 50656
+      },
+      "persistence": {
+       "mae": 7.1438,
+       "rmse": 9.6212,
+       "bias": 1.1628,
+       "n": 50656
+      },
+      "relative_improvement": 0.5943
+     },
+     "0.4": {
+      "model": {
+       "mae": 3.4752,
+       "rmse": 5.6417,
+       "bias": 0.0423,
+       "n": 50653
+      },
+      "persistence": {
+       "mae": 7.1523,
+       "rmse": 9.5943,
+       "bias": 1.2252,
+       "n": 50653
+      },
+      "relative_improvement": 0.5141
+     }
+    },
+    "profile_start_threshold": {
+     "<25": {
+      "model": {
+       "mae": 2.9287,
+       "rmse": 5.2049,
+       "bias": 0.034,
+       "n": 50653
+      },
+      "persistence": {
+       "mae": 7.3586,
+       "rmse": 10.0184,
+       "bias": 0.8625,
+       "n": 50653
+      },
+      "relative_improvement": 0.602
+     },
+     "25-40": {
+      "model": {
+       "mae": 2.7984,
+       "rmse": 4.8815,
+       "bias": 0.0796,
+       "n": 77409
+      },
+      "persistence": {
+       "mae": 7.1024,
+       "rmse": 9.5933,
+       "bias": 1.2644,
+       "n": 77409
+      },
+      "relative_improvement": 0.606
+     },
+     ">=40": {
+      "model": {
+       "mae": 3.1526,
+       "rmse": 5.4715,
+       "bias": 0.0956,
+       "n": 74560
+      },
+      "persistence": {
+       "mae": 7.0813,
+       "rmse": 9.5431,
+       "bias": 1.45,
+       "n": 74560
+      },
+      "relative_improvement": 0.5548
+     }
+    },
+    "profile_hysteresis_gap": {
+     "<25": {
+      "model": {
+       "mae": 2.5189,
+       "rmse": 4.1223,
+       "bias": 0.0457,
+       "n": 69304
+      },
+      "persistence": {
+       "mae": 6.1331,
+       "rmse": 8.0319,
+       "bias": 0.9545,
+       "n": 69304
+      },
+      "relative_improvement": 0.5893
+     },
+     "25-35": {
+      "model": {
+       "mae": 2.9694,
+       "rmse": 5.1079,
+       "bias": 0.1467,
+       "n": 62009
+      },
+      "persistence": {
+       "mae": 7.3027,
+       "rmse": 9.8606,
+       "bias": 1.2152,
+       "n": 62009
+      },
+      "relative_improvement": 0.5934
+     },
+     ">=35": {
+      "model": {
+       "mae": 3.3843,
+       "rmse": 6.1,
+       "bias": 0.0385,
+       "n": 71309
+      },
+      "persistence": {
+       "mae": 8.0302,
+       "rmse": 10.9166,
+       "bias": 1.517,
+       "n": 71309
+      },
+      "relative_improvement": 0.5786
+     }
+    }
+   }
+  },
+  "60": {
+   "model": {
+    "mae": 4.3365,
+    "rmse": 7.286,
+    "bias": 0.0508,
+    "n": 202622
+   },
+   "persistence": {
+    "mae": 8.1264,
+    "rmse": 11.2338,
+    "bias": 2.2422,
+    "n": 202622
+   },
+   "improvement_vs_persistence": {
+    "relative_improvement": 0.4664,
+    "ci95": [
+     0.4411,
+     0.4908
+    ],
+    "experiments": 500
+   },
+   "stage06_test_mae": 4.4564,
+   "holdout_vs_stage06_test": -0.0269,
+   "strata": {
+    "scenario": {
+     "auto_recommend_off": {
+      "model": {
+       "mae": 3.969,
+       "rmse": 6.5198,
+       "bias": 0.0552,
+       "n": 40532
+      },
+      "persistence": {
+       "mae": 7.1489,
+       "rmse": 10.0328,
+       "bias": 1.8861,
+       "n": 40532
+      },
+      "relative_improvement": 0.4448
+     },
+     "auto_recommend_on": {
+      "model": {
+       "mae": 4.0608,
+       "rmse": 6.9406,
+       "bias": 0.0217,
+       "n": 40514
+      },
+      "persistence": {
+       "mae": 7.6303,
+       "rmse": 10.492,
+       "bias": 2.1498,
+       "n": 40514
+      },
+      "relative_improvement": 0.4678
+     },
+     "drying": {
+      "model": {
+       "mae": 5.3942,
+       "rmse": 8.4574,
+       "bias": 0.0194,
+       "n": 40529
+      },
+      "persistence": {
+       "mae": 9.2169,
+       "rmse": 12.7054,
+       "bias": 2.7434,
+       "n": 40529
+      },
+      "relative_improvement": 0.4147
+     },
+     "normal": {
+      "model": {
+       "mae": 4.0828,
+       "rmse": 6.9197,
+       "bias": 0.169,
+       "n": 40525
+      },
+      "persistence": {
+       "mae": 8.0527,
+       "rmse": 11.1092,
+       "bias": 2.2441,
+       "n": 40525
+      },
+      "relative_improvement": 0.493
+     },
+     "watering": {
+      "model": {
+       "mae": 4.1753,
+       "rmse": 7.4391,
+       "bias": -0.0115,
+       "n": 40522
+      },
+      "persistence": {
+       "mae": 8.583,
+       "rmse": 11.6364,
+       "bias": 2.1874,
+       "n": 40522
+      },
+      "relative_improvement": 0.5135
+     }
+    },
+    "moisture_band": {
+     "<20": {
+      "model": {
+       "mae": 1.1947,
+       "rmse": 3.296,
+       "bias": -0.1449,
+       "n": 14389
+      },
+      "persistence": {
+       "mae": 4.0965,
+       "rmse": 7.7317,
+       "bias": 0.2969,
+       "n": 14389
+      },
+      "relative_improvement": 0.7084
+     },
+     "20-70": {
+      "model": {
+       "mae": 4.5538,
+       "rmse": 7.4748,
+       "bias": 0.0535,
+       "n": 179174
+      },
+      "persistence": {
+       "mae": 8.2194,
+       "rmse": 11.1838,
+       "bias": 1.8994,
+       "n": 179174
+      },
+      "relative_improvement": 0.446
+     },
+     "70-85": {
+      "model": {
+       "mae": 5.0408,
+       "rmse": 8.0863,
+       "bias": 0.2359,
+       "n": 8505
+      },
+      "persistence": {
+       "mae": 12.5201,
+       "rmse": 15.7556,
+       "bias": 11.906,
+       "n": 8505
+      },
+      "relative_improvement": 0.5974
+     },
+     ">=85": {
+      "model": {
+       "mae": 4.8402,
+       "rmse": 7.7121,
+       "bias": 1.3935,
+       "n": 554
+      },
+      "persistence": {
+       "mae": 15.2726,
+       "rmse": 18.4368,
+       "bias": 15.2596,
+       "n": 554
+      },
+      "relative_improvement": 0.6831
+     }
+    },
+    "pump_state": {
+     "off": {
+      "model": {
+       "mae": 3.9561,
+       "rmse": 6.9287,
+       "bias": 0.0108,
+       "n": 169308
+      },
+      "persistence": {
+       "mae": 8.2667,
+       "rmse": 11.3419,
+       "bias": 2.1326,
+       "n": 169308
+      },
+      "relative_improvement": 0.5214
+     },
+     "on": {
+      "model": {
+       "mae": 6.2695,
+       "rmse": 8.8825,
+       "bias": 0.2538,
+       "n": 33314
+      },
+      "persistence": {
+       "mae": 7.4133,
+       "rmse": 10.6676,
+       "bias": 2.7993,
+       "n": 33314
+      },
+      "relative_improvement": 0.1543
+     }
+    },
+    "pump_just_switched_(<=5min)": {
+     "yes": {
+      "model": {
+       "mae": 5.6258,
+       "rmse": 8.3625,
+       "bias": 0.0321,
+       "n": 33807
+      },
+      "persistence": {
+       "mae": 7.092,
+       "rmse": 10.6159,
+       "bias": 3.5277,
+       "n": 33807
+      },
+      "relative_improvement": 0.2067
+     },
+     "no": {
+      "model": {
+       "mae": 4.0783,
+       "rmse": 7.0507,
+       "bias": 0.0545,
+       "n": 168815
+      },
+      "persistence": {
+       "mae": 8.3335,
+       "rmse": 11.3535,
+       "bias": 1.9847,
+       "n": 168815
+      },
+      "relative_improvement": 0.5106
+     }
+    },
+    "soil_temperature_c": {
+     "<15": {
+      "model": {
+       "mae": 4.2783,
+       "rmse": 7.1656,
+       "bias": 0.0263,
+       "n": 40348
+      },
+      "persistence": {
+       "mae": 8.3319,
+       "rmse": 11.4992,
+       "bias": 2.1948,
+       "n": 40348
+      },
+      "relative_improvement": 0.4865
+     },
+     "15-25": {
+      "model": {
+       "mae": 4.2503,
+       "rmse": 6.91,
+       "bias": -0.1143,
+       "n": 73015
+      },
+      "persistence": {
+       "mae": 7.8893,
+       "rmse": 10.9221,
+       "bias": 2.0217,
+       "n": 73015
+      },
+      "relative_improvement": 0.4613
+     },
+     "25-35": {
+      "model": {
+       "mae": 4.4148,
+       "rmse": 7.5047,
+       "bias": 0.2209,
+       "n": 67023
+      },
+      "persistence": {
+       "mae": 8.226,
+       "rmse": 11.3379,
+       "bias": 2.4242,
+       "n": 67023
+      },
+      "relative_improvement": 0.4633
+     },
+     ">=35": {
+      "model": {
+       "mae": 4.4888,
+       "rmse": 8.0014,
+       "bias": 0.1242,
+       "n": 22236
+      },
+      "persistence": {
+       "mae": 8.2316,
+       "rmse": 11.4385,
+       "bias": 2.5036,
+       "n": 22236
+      },
+      "relative_improvement": 0.4547
+     }
+    },
+    "evaporation_class": {
+     "slow": {
+      "model": {
+       "mae": 2.611,
+       "rmse": 4.7961,
+       "bias": -0.3793,
+       "n": 55106
+      },
+      "persistence": {
+       "mae": 7.2398,
+       "rmse": 9.077,
+       "bias": 1.3168,
+       "n": 55106
+      },
+      "relative_improvement": 0.6394
+     },
+     "medium": {
+      "model": {
+       "mae": 3.8986,
+       "rmse": 5.9583,
+       "bias": 0.2955,
+       "n": 66873
+      },
+      "persistence": {
+       "mae": 8.6329,
+       "rmse": 11.1257,
+       "bias": 2.0115,
+       "n": 66873
+      },
+      "relative_improvement": 0.5484
+     },
+     "fast": {
+      "model": {
+       "mae": 5.8787,
+       "rmse": 9.3928,
+       "bias": 0.1417,
+       "n": 80643
+      },
+      "persistence": {
+       "mae": 8.3122,
+       "rmse": 12.5752,
+       "bias": 3.0658,
+       "n": 80643
+      },
+      "relative_improvement": 0.2928
+     }
+    },
+    "watering_gain_class": {
+     "low": {
+      "model": {
+       "mae": 4.2001,
+       "rmse": 7.3928,
+       "bias": 0.8614,
+       "n": 68902
+      },
+      "persistence": {
+       "mae": 6.7632,
+       "rmse": 10.1783,
+       "bias": 3.0118,
+       "n": 68902
+      },
+      "relative_improvement": 0.379
+     },
+     "medium": {
+      "model": {
+       "mae": 4.5598,
+       "rmse": 7.6803,
+       "bias": 0.1526,
+       "n": 66856
+      },
+      "persistence": {
+       "mae": 8.2194,
+       "rmse": 11.4055,
+       "bias": 2.3463,
+       "n": 66856
+      },
+      "relative_improvement": 0.4452
+     },
+     "high": {
+      "model": {
+       "mae": 4.2537,
+       "rmse": 6.7506,
+       "bias": -0.8864,
+       "n": 66864
+      },
+      "persistence": {
+       "mae": 9.4381,
+       "rmse": 12.0664,
+       "bias": 1.345,
+       "n": 66864
+      },
+      "relative_improvement": 0.5493
+     }
+    },
+    "sensor_noise_pct": {
+     "0.0": {
+      "model": {
+       "mae": 4.1532,
+       "rmse": 7.1365,
+       "bias": -0.0657,
+       "n": 50656
+      },
+      "persistence": {
+       "mae": 8.2988,
+       "rmse": 11.3383,
+       "bias": 2.2997,
+       "n": 50656
+      },
+      "relative_improvement": 0.4995
+     },
+     "0.05": {
+      "model": {
+       "mae": 3.9747,
+       "rmse": 6.9805,
+       "bias": 0.3493,
+       "n": 50657
+      },
+      "persistence": {
+       "mae": 7.7395,
+       "rmse": 10.9945,
+       "bias": 2.2831,
+       "n": 50657
+      },
+      "relative_improvement": 0.4864
+     },
+     "0.15": {
+      "model": {
+       "mae": 4.3419,
+       "rmse": 7.2388,
+       "bias": 0.0536,
+       "n": 50656
+      },
+      "persistence": {
+       "mae": 8.3116,
+       "rmse": 11.3558,
+       "bias": 2.1322,
+       "n": 50656
+      },
+      "relative_improvement": 0.4776
+     },
+     "0.4": {
+      "model": {
+       "mae": 4.8761,
+       "rmse": 7.7646,
+       "bias": -0.1342,
+       "n": 50653
+      },
+      "persistence": {
+       "mae": 8.1557,
+       "rmse": 11.2427,
+       "bias": 2.2537,
+       "n": 50653
+      },
+      "relative_improvement": 0.4021
+     }
+    },
+    "profile_start_threshold": {
+     "<25": {
+      "model": {
+       "mae": 4.1518,
+       "rmse": 6.6806,
+       "bias": -0.162,
+       "n": 50653
+      },
+      "persistence": {
+       "mae": 8.5381,
+       "rmse": 11.1656,
+       "bias": 1.5266,
+       "n": 50653
+      },
+      "relative_improvement": 0.5137
+     },
+     "25-40": {
+      "model": {
+       "mae": 4.1115,
+       "rmse": 6.9983,
+       "bias": 0.1093,
+       "n": 77409
+      },
+      "persistence": {
+       "mae": 8.0351,
+       "rmse": 11.1609,
+       "bias": 2.209,
+       "n": 77409
+      },
+      "relative_improvement": 0.4883
+     },
+     ">=40": {
+      "model": {
+       "mae": 4.6954,
+       "rmse": 7.9434,
+       "bias": 0.1345,
+       "n": 74560
+      },
+      "persistence": {
+       "mae": 7.9415,
+       "rmse": 11.3547,
+       "bias": 2.7628,
+       "n": 74560
+      },
+      "relative_improvement": 0.4088
+     }
+    },
+    "profile_hysteresis_gap": {
+     "<25": {
+      "model": {
+       "mae": 3.7476,
+       "rmse": 6.2747,
+       "bias": 0.0223,
+       "n": 69304
+      },
+      "persistence": {
+       "mae": 6.5851,
+       "rmse": 9.2124,
+       "bias": 1.7282,
+       "n": 69304
+      },
+      "relative_improvement": 0.4309
+     },
+     "25-35": {
+      "model": {
+       "mae": 4.2493,
+       "rmse": 7.0221,
+       "bias": 0.0838,
+       "n": 62009
+      },
+      "persistence": {
+       "mae": 8.329,
+       "rmse": 11.1971,
+       "bias": 2.0765,
+       "n": 62009
+      },
+      "relative_improvement": 0.4898
+     },
+     ">=35": {
+      "model": {
+       "mae": 4.9847,
+       "rmse": 8.3486,
+       "bias": 0.0497,
+       "n": 71309
+      },
+      "persistence": {
+       "mae": 9.4481,
+       "rmse": 12.926,
+       "bias": 2.8858,
+       "n": 71309
+      },
+      "relative_improvement": 0.4724
+     }
+    }
+   }
+  }
+ },
+ "batch_vs_loader_max_abs_difference": 0.0005,
+ "input_robustness": {
+  "invalid_cases": 88,
+  "refused_correctly": 88,
+  "accepted_wrongly": [],
+  "valid_edge_cases": 14,
+  "valid_edge_ok": 14,
+  "valid_edge_failed": [],
+  "details": [
+   {
+    "case": "missing soil_moisture_pct",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "soil_moisture_pct is null",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "soil_moisture_pct is NaN",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "soil_moisture_pct is +inf",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "soil_moisture_pct is a numeric string",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "missing soil_temperature_c",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "soil_temperature_c is null",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "soil_temperature_c is NaN",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "soil_temperature_c is +inf",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "soil_temperature_c is a numeric string",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "missing pump_state",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "pump_state is null",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "pump_state is NaN",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "pump_state is +inf",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "pump_state is a numeric string",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "missing moisture_change_5m",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_change_5m is null",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_change_5m is NaN",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_change_5m is +inf",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_change_5m is a numeric string",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "missing moisture_change_15m",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_change_15m is null",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_change_15m is NaN",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_change_15m is +inf",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_change_15m is a numeric string",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "missing moisture_rate_5m_pct_per_min",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_rate_5m_pct_per_min is null",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_rate_5m_pct_per_min is NaN",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_rate_5m_pct_per_min is +inf",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_rate_5m_pct_per_min is a numeric string",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "missing moisture_rate_15m_pct_per_min",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_rate_15m_pct_per_min is null",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_rate_15m_pct_per_min is NaN",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_rate_15m_pct_per_min is +inf",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_rate_15m_pct_per_min is a numeric string",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "missing minutes_since_last_watering",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "minutes_since_last_watering is null",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "minutes_since_last_watering is NaN",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "minutes_since_last_watering is +inf",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "minutes_since_last_watering is a numeric string",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "missing no_watering_in_history",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "no_watering_in_history is null",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "no_watering_in_history is NaN",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "no_watering_in_history is +inf",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "no_watering_in_history is a numeric string",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "missing pump_state_duration_min",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "pump_state_duration_min is null",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "pump_state_duration_min is NaN",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "pump_state_duration_min is +inf",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "pump_state_duration_min is a numeric string",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "missing pump_state_duration_censored",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "pump_state_duration_censored is null",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "pump_state_duration_censored is NaN",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "pump_state_duration_censored is +inf",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "pump_state_duration_censored is a numeric string",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "missing moisture_start_pct",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_start_pct is null",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_start_pct is NaN",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_start_pct is +inf",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_start_pct is a numeric string",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "missing moisture_stop_pct",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_stop_pct is null",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_stop_pct is NaN",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_stop_pct is +inf",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_stop_pct is a numeric string",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "soil_moisture_pct below 0",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "soil_moisture_pct above 100",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "start threshold equals stop threshold",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "start threshold above stop threshold",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "thresholds outside 0-100",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "soil_temperature_c far outside schema range (500)",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "soil_temperature_c below schema range (-90)",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "pump_state not 0/1 (2)",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "pump_state not 0/1 (0.5)",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "no_watering_in_history not 0/1",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "pump_state_duration_censored not 0/1",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "negative minutes_since_last_watering",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "negative pump_state_duration_min",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_change_5m impossible (+1e6)",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_change_15m impossible (-1e6)",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture_rate_5m impossible (1e6)",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture change larger than 100 points",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "soil_moisture_pct is a boolean",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "unsupported horizon 45",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "unsupported horizon 0",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "unsupported horizon -30",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "horizon is a string",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "horizon is None",
+    "expected": "refuse",
+    "result": "refused"
+   },
+   {
+    "case": "moisture exactly 0",
+    "expected": "forecast",
+    "result": "forecast 0.05",
+    "warnings": []
+   },
+   {
+    "case": "moisture exactly 100",
+    "expected": "forecast",
+    "result": "forecast 92.095",
+    "warnings": [
+     "soil_moisture_pct = 100 is outside the training range [0, 95.2]",
+     "moisture_margin_to_start_pct = 70 is outside the training range [-55, 65.5]"
+    ]
+   },
+   {
+    "case": "pump_state given as boolean true",
+    "expected": "forecast",
+    "result": "forecast 39.986",
+    "warnings": []
+   },
+   {
+    "case": "pump_state given as boolean false",
+    "expected": "forecast",
+    "result": "forecast 39.986",
+    "warnings": []
+   },
+   {
+    "case": "integer inputs instead of floats",
+    "expected": "forecast",
+    "result": "forecast 39.986",
+    "warnings": []
+   },
+   {
+    "case": "moisture sitting exactly on the start threshold",
+    "expected": "forecast",
+    "result": "forecast 33.672",
+    "warnings": []
+   },
+   {
+    "case": "moisture sitting exactly on the stop threshold",
+    "expected": "forecast",
+    "result": "forecast 62.063",
+    "warnings": []
+   },
+   {
+    "case": "temperature at the schema minimum (-40)",
+    "expected": "forecast",
+    "result": "forecast 39.985",
+    "warnings": [
+     "soil_temperature_c = -40 is outside the training range [4.42, 43.4]"
+    ]
+   },
+   {
+    "case": "temperature at the schema maximum (80)",
+    "expected": "forecast",
+    "result": "forecast 39.714",
+    "warnings": [
+     "soil_temperature_c = 80 is outside the training range [4.42, 43.4]"
+    ]
+   },
+   {
+    "case": "temperature below the training range (0 C)",
+    "expected": "forecast",
+    "result": "forecast 39.985",
+    "warnings": [
+     "soil_temperature_c = 0 is outside the training range [4.42, 43.4]"
+    ]
+   },
+   {
+    "case": "temperature above the training range (50 C)",
+    "expected": "forecast",
+    "result": "forecast 39.714",
+    "warnings": [
+     "soil_temperature_c = 50 is outside the training range [4.42, 43.4]"
+    ]
+   },
+   {
+    "case": "horizon 15",
+    "expected": "forecast",
+    "result": "forecast 44.113",
+    "warnings": []
+   },
+   {
+    "case": "horizon 60",
+    "expected": "forecast",
+    "result": "forecast 32.103",
+    "warnings": []
+   },
+   {
+    "case": "extra unknown key is ignored",
+    "expected": "forecast",
+    "result": "forecast 39.986",
+    "warnings": []
+   }
+  ]
+ },
+ "threshold_timing": {
+  "start": {
+   "population": "pump OFF and moisture above start",
+   "model": {
+    "samples": 151084,
+    "actual_crossings": 102125,
+    "tp": 2665,
+    "fp": 0,
+    "fn": 99460,
+    "tn": 48959,
+    "precision": 1.0,
+    "recall": 0.0261,
+    "f1": 0.0509,
+    "timing_error_n": 2665,
+    "timing_mae_min": 39.253,
+    "timing_median_abs_min": 41.051,
+    "timing_p90_abs_min": 52.014,
+    "timing_bias_min": 39.249,
+    "within_5_min": 0.0109,
+    "within_10_min": 0.0255
+   },
+   "linear_trend_baseline": {
+    "samples": 151084,
+    "actual_crossings": 102125,
+    "tp": 89009,
+    "fp": 3217,
+    "fn": 13116,
+    "tn": 45742,
+    "precision": 0.9651,
+    "recall": 0.8716,
+    "f1": 0.916,
+    "timing_error_n": 89009,
+    "timing_mae_min": 2.816,
+    "timing_median_abs_min": 1.016,
+    "timing_p90_abs_min": 7.323,
+    "timing_bias_min": -0.009,
+    "within_5_min": 0.8472,
+    "within_10_min": 0.9342
+   }
+  },
+  "stop": {
+   "population": "pump ON and moisture below stop",
+   "model": {
+    "samples": 32415,
+    "actual_crossings": 9903,
+    "tp": 17,
+    "fp": 0,
+    "fn": 9886,
+    "tn": 22512,
+    "precision": 1.0,
+    "recall": 0.0017,
+    "f1": 0.0034,
+    "timing_error_n": 17,
+    "timing_mae_min": 8.091,
+    "timing_median_abs_min": 7.451,
+    "timing_p90_abs_min": 10.323,
+    "timing_bias_min": 8.091,
+    "within_5_min": 0.0588,
+    "within_10_min": 0.8824
+   },
+   "linear_trend_baseline": {
+    "samples": 32415,
+    "actual_crossings": 9903,
+    "tp": 9008,
+    "fp": 15890,
+    "fn": 895,
+    "tn": 6622,
+    "precision": 0.3618,
+    "recall": 0.9096,
+    "f1": 0.5177,
+    "timing_error_n": 9008,
+    "timing_mae_min": 3.899,
+    "timing_median_abs_min": 1.474,
+    "timing_p90_abs_min": 9.793,
+    "timing_bias_min": 1.05,
+    "within_5_min": 0.8107,
+    "within_10_min": 0.9025
+   }
+  }
+ },
+ "temperature_sensitivity": {
+  "15": {
+   "mean_forecast_change_points": {
+    "-10C": 0.0253,
+    "-5C": 0.0147,
+    "+5C": -0.0184,
+    "+10C": -0.0462
+   },
+   "rows": 10132
+  },
+  "30": {
+   "mean_forecast_change_points": {
+    "-10C": -0.0017,
+    "-5C": -0.007,
+    "+5C": -0.0032,
+    "+10C": -0.0092
+   },
+   "rows": 10132
+  },
+  "60": {
+   "mean_forecast_change_points": {
+    "-10C": -0.0219,
+    "-5C": -0.0076,
+    "+5C": 0.0047,
+    "+10C": -0.001
+   },
+   "rows": 10132
+  }
+ },
+ "acceptance_checks": {
+  "meaningful_improvement": true,
+  "matches_stage06_test": true,
+  "no_weak_stratum": true,
+  "no_large_stratum_bias": true,
+  "input_robustness": true,
+  "batch_matches_loader": true,
+  "timing_beats_trend": false
+ },
+ "verdict": "NEEDS WORK: timing_beats_trend",
+ "created_at_utc": "2026-12-03T22:05:24Z"
+}

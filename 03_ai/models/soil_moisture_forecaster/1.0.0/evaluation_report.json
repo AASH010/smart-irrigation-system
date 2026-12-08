@@ -1,0 +1,585 @@
+{
+ "model_version": "soil_moisture_forecaster-1.0.0",
+ "dataset_version": "dataset-1.0.0",
+ "test_samples": 162093,
+ "test_experiments": 400,
+ "criteria": {
+  "meaningful_improvement": "95 % interval of the relative MAE improvement over persistence is above 10 % at every horizon",
+  "no_validation_overfit": "test MAE is within 10 % (relative) of the validation MAE at every horizon",
+  "no_weak_segment": "in every scenario, moisture band and pump state with at least 200 test samples the model beats persistence",
+  "low_bias": "absolute overall forecast bias is below 0.5 moisture percentage points at every horizon"
+ },
+ "horizons": {
+  "15": {
+   "model": {
+    "mae": 2.0622,
+    "rmse": 3.8559,
+    "bias": -0.0473,
+    "n": 162093
+   },
+   "persistence": {
+    "mae": 5.5682,
+    "rmse": 7.7324,
+    "bias": 0.5871,
+    "n": 162093
+   },
+   "improvement_vs_persistence": {
+    "relative_improvement": 0.6297,
+    "ci95": [
+     0.6129,
+     0.6451
+    ],
+    "experiments": 400
+   },
+   "validation_mae": 2.1695,
+   "test_vs_validation_mae": -0.0495,
+   "segments": {
+    "scenario": {
+     "auto_recommend_off": {
+      "model": {
+       "mae": 1.8945,
+       "rmse": 3.7108,
+       "bias": -0.0313,
+       "n": 32419
+      },
+      "persistence": {
+       "mae": 5.1585,
+       "rmse": 7.1264,
+       "bias": 0.7249,
+       "n": 32419
+      }
+     },
+     "auto_recommend_on": {
+      "model": {
+       "mae": 1.9502,
+       "rmse": 3.6823,
+       "bias": -0.0911,
+       "n": 32421
+      },
+      "persistence": {
+       "mae": 4.945,
+       "rmse": 7.258,
+       "bias": 0.2619,
+       "n": 32421
+      }
+     },
+     "drying": {
+      "model": {
+       "mae": 2.5454,
+       "rmse": 4.3591,
+       "bias": 0.0599,
+       "n": 32421
+      },
+      "persistence": {
+       "mae": 7.1267,
+       "rmse": 9.1192,
+       "bias": 0.8953,
+       "n": 32421
+      }
+     },
+     "normal": {
+      "model": {
+       "mae": 1.9225,
+       "rmse": 3.6144,
+       "bias": -0.0482,
+       "n": 32408
+      },
+      "persistence": {
+       "mae": 5.3296,
+       "rmse": 7.4743,
+       "bias": 0.5871,
+       "n": 32408
+      }
+     },
+     "watering": {
+      "model": {
+       "mae": 1.9981,
+       "rmse": 3.8656,
+       "bias": -0.1257,
+       "n": 32424
+      },
+      "persistence": {
+       "mae": 5.2814,
+       "rmse": 7.5138,
+       "bias": 0.4665,
+       "n": 32424
+      }
+     }
+    },
+    "moisture_band": {
+     "<20": {
+      "model": {
+       "mae": 1.0537,
+       "rmse": 3.0226,
+       "bias": -0.1489,
+       "n": 11784
+      },
+      "persistence": {
+       "mae": 4.0142,
+       "rmse": 8.0355,
+       "bias": -1.4751,
+       "n": 11784
+      }
+     },
+     "20-70": {
+      "model": {
+       "mae": 2.1708,
+       "rmse": 3.9643,
+       "bias": -0.0399,
+       "n": 141888
+      },
+      "persistence": {
+       "mae": 5.7108,
+       "rmse": 7.7709,
+       "bias": 0.5521,
+       "n": 141888
+      }
+     },
+     "70-85": {
+      "model": {
+       "mae": 1.6169,
+       "rmse": 2.9431,
+       "bias": -0.0284,
+       "n": 7906
+      },
+      "persistence": {
+       "mae": 5.2918,
+       "rmse": 6.5245,
+       "bias": 4.0403,
+       "n": 7906
+      }
+     },
+     ">=85": {
+      "model": {
+       "mae": 2.0514,
+       "rmse": 2.7646,
+       "bias": -0.0308,
+       "n": 515
+      },
+      "persistence": {
+       "mae": 6.086,
+       "rmse": 7.0803,
+       "bias": 4.3998,
+       "n": 515
+      }
+     }
+    },
+    "pump_state": {
+     "0": {
+      "model": {
+       "mae": 1.4193,
+       "rmse": 2.9813,
+       "bias": -0.0304,
+       "n": 134519
+      },
+      "persistence": {
+       "mae": 5.2967,
+       "rmse": 7.4274,
+       "bias": 1.4169,
+       "n": 134519
+      }
+     },
+     "1": {
+      "model": {
+       "mae": 5.1985,
+       "rmse": 6.6362,
+       "bias": -0.1296,
+       "n": 27574
+      },
+      "persistence": {
+       "mae": 6.8931,
+       "rmse": 9.0745,
+       "bias": -3.4611,
+       "n": 27574
+      }
+     }
+    }
+   }
+  },
+  "30": {
+   "model": {
+    "mae": 3.1026,
+    "rmse": 5.4032,
+    "bias": -0.1109,
+    "n": 162093
+   },
+   "persistence": {
+    "mae": 7.4514,
+    "rmse": 10.1088,
+    "bias": 1.0778,
+    "n": 162093
+   },
+   "improvement_vs_persistence": {
+    "relative_improvement": 0.5836,
+    "ci95": [
+     0.5618,
+     0.6032
+    ],
+    "experiments": 400
+   },
+   "validation_mae": 3.0756,
+   "test_vs_validation_mae": 0.0088,
+   "segments": {
+    "scenario": {
+     "auto_recommend_off": {
+      "model": {
+       "mae": 3.0199,
+       "rmse": 5.4855,
+       "bias": 0.035,
+       "n": 32419
+      },
+      "persistence": {
+       "mae": 7.2349,
+       "rmse": 9.802,
+       "bias": 1.2828,
+       "n": 32419
+      }
+     },
+     "auto_recommend_on": {
+      "model": {
+       "mae": 2.795,
+       "rmse": 4.9148,
+       "bias": -0.2293,
+       "n": 32421
+      },
+      "persistence": {
+       "mae": 6.6175,
+       "rmse": 9.5282,
+       "bias": 0.5681,
+       "n": 32421
+      }
+     },
+     "drying": {
+      "model": {
+       "mae": 3.776,
+       "rmse": 5.9725,
+       "bias": -0.0748,
+       "n": 32421
+      },
+      "persistence": {
+       "mae": 8.9265,
+       "rmse": 11.4818,
+       "bias": 1.5305,
+       "n": 32421
+      }
+     },
+     "normal": {
+      "model": {
+       "mae": 2.9282,
+       "rmse": 5.0182,
+       "bias": -0.0262,
+       "n": 32408
+      },
+      "persistence": {
+       "mae": 7.1546,
+       "rmse": 9.6205,
+       "bias": 1.0625,
+       "n": 32408
+      }
+     },
+     "watering": {
+      "model": {
+       "mae": 2.9939,
+       "rmse": 5.5561,
+       "bias": -0.2592,
+       "n": 32424
+      },
+      "persistence": {
+       "mae": 7.3232,
+       "rmse": 9.9845,
+       "bias": 0.9454,
+       "n": 32424
+      }
+     }
+    },
+    "moisture_band": {
+     "<20": {
+      "model": {
+       "mae": 1.0564,
+       "rmse": 3.1753,
+       "bias": 0.0661,
+       "n": 11784
+      },
+      "persistence": {
+       "mae": 4.189,
+       "rmse": 8.0936,
+       "bias": -0.6509,
+       "n": 11784
+      }
+     },
+     "20-70": {
+      "model": {
+       "mae": 3.2776,
+       "rmse": 5.564,
+       "bias": -0.1407,
+       "n": 141888
+      },
+      "persistence": {
+       "mae": 7.5724,
+       "rmse": 10.1267,
+       "bias": 0.7444,
+       "n": 141888
+      }
+     },
+     "70-85": {
+      "model": {
+       "mae": 2.9317,
+       "rmse": 5.0731,
+       "bias": 0.075,
+       "n": 7906
+      },
+      "persistence": {
+       "mae": 9.8006,
+       "rmse": 11.9598,
+       "bias": 8.9241,
+       "n": 7906
+      }
+     },
+     ">=85": {
+      "model": {
+       "mae": 4.3374,
+       "rmse": 5.8005,
+       "bias": 1.1886,
+       "n": 515
+      },
+      "persistence": {
+       "mae": 12.7021,
+       "rmse": 14.6627,
+       "bias": 12.0373,
+       "n": 515
+      }
+     }
+    },
+    "pump_state": {
+     "0": {
+      "model": {
+       "mae": 2.4194,
+       "rmse": 4.5482,
+       "bias": -0.0726,
+       "n": 134519
+      },
+      "persistence": {
+       "mae": 7.4399,
+       "rmse": 10.0873,
+       "bias": 1.3483,
+       "n": 134519
+      }
+     },
+     "1": {
+      "model": {
+       "mae": 6.4356,
+       "rmse": 8.4084,
+       "bias": -0.2975,
+       "n": 27574
+      },
+      "persistence": {
+       "mae": 7.5075,
+       "rmse": 10.2132,
+       "bias": -0.2418,
+       "n": 27574
+      }
+     }
+    }
+   }
+  },
+  "60": {
+   "model": {
+    "mae": 4.4564,
+    "rmse": 7.3498,
+    "bias": -0.3579,
+    "n": 162093
+   },
+   "persistence": {
+    "mae": 8.4048,
+    "rmse": 11.5056,
+    "bias": 1.9272,
+    "n": 162093
+   },
+   "improvement_vs_persistence": {
+    "relative_improvement": 0.4698,
+    "ci95": [
+     0.4422,
+     0.4967
+    ],
+    "experiments": 400
+   },
+   "validation_mae": 4.3473,
+   "test_vs_validation_mae": 0.0251,
+   "segments": {
+    "scenario": {
+     "auto_recommend_off": {
+      "model": {
+       "mae": 4.4152,
+       "rmse": 7.1707,
+       "bias": -0.0652,
+       "n": 32419
+      },
+      "persistence": {
+       "mae": 8.6669,
+       "rmse": 11.4295,
+       "bias": 2.1227,
+       "n": 32419
+      }
+     },
+     "auto_recommend_on": {
+      "model": {
+       "mae": 3.8742,
+       "rmse": 6.5998,
+       "bias": -0.7315,
+       "n": 32421
+      },
+      "persistence": {
+       "mae": 7.1257,
+       "rmse": 10.2579,
+       "bias": 1.3476,
+       "n": 32421
+      }
+     },
+     "drying": {
+      "model": {
+       "mae": 5.3544,
+       "rmse": 8.31,
+       "bias": -0.3193,
+       "n": 32421
+      },
+      "persistence": {
+       "mae": 9.5191,
+       "rmse": 12.846,
+       "bias": 2.618,
+       "n": 32421
+      }
+     },
+     "normal": {
+      "model": {
+       "mae": 4.2882,
+       "rmse": 6.9275,
+       "bias": -0.3516,
+       "n": 32408
+      },
+      "persistence": {
+       "mae": 8.4766,
+       "rmse": 11.338,
+       "bias": 1.7351,
+       "n": 32408
+      }
+     },
+     "watering": {
+      "model": {
+       "mae": 4.3498,
+       "rmse": 7.6204,
+       "bias": -0.3217,
+       "n": 32424
+      },
+      "persistence": {
+       "mae": 8.236,
+       "rmse": 11.5093,
+       "bias": 1.8124,
+       "n": 32424
+      }
+     }
+    },
+    "moisture_band": {
+     "<20": {
+      "model": {
+       "mae": 1.4684,
+       "rmse": 4.1367,
+       "bias": -0.344,
+       "n": 11784
+      },
+      "persistence": {
+       "mae": 4.2962,
+       "rmse": 8.3423,
+       "bias": -0.1968,
+       "n": 11784
+      }
+     },
+     "20-70": {
+      "model": {
+       "mae": 4.6814,
+       "rmse": 7.5515,
+       "bias": -0.3616,
+       "n": 141888
+      },
+      "persistence": {
+       "mae": 8.4706,
+       "rmse": 11.4459,
+       "bias": 1.4963,
+       "n": 141888
+      }
+     },
+     "70-85": {
+      "model": {
+       "mae": 4.5965,
+       "rmse": 7.0913,
+       "bias": -0.6783,
+       "n": 7906
+      },
+      "persistence": {
+       "mae": 12.4071,
+       "rmse": 14.7726,
+       "bias": 11.4622,
+       "n": 7906
+      }
+     },
+     ">=85": {
+      "model": {
+       "mae": 8.6802,
+       "rmse": 11.2957,
+       "bias": 5.2563,
+       "n": 515
+      },
+      "persistence": {
+       "mae": 22.8487,
+       "rmse": 25.0702,
+       "bias": 22.8487,
+       "n": 515
+      }
+     }
+    },
+    "pump_state": {
+     "0": {
+      "model": {
+       "mae": 4.0025,
+       "rmse": 6.8944,
+       "bias": -0.3697,
+       "n": 134519
+      },
+      "persistence": {
+       "mae": 8.4581,
+       "rmse": 11.5147,
+       "bias": 1.7415,
+       "n": 134519
+      }
+     },
+     "1": {
+      "model": {
+       "mae": 6.6704,
+       "rmse": 9.2554,
+       "bias": -0.3003,
+       "n": 27574
+      },
+      "persistence": {
+       "mae": 8.145,
+       "rmse": 11.461,
+       "bias": 2.8329,
+       "n": 27574
+      }
+     }
+    }
+   }
+  }
+ },
+ "acceptance_checks": {
+  "meaningful_improvement": true,
+  "no_validation_overfit": true,
+  "no_weak_segment": true,
+  "low_bias": true
+ },
+ "verdict": "ACCEPTED for integration as a simulator-validated forecaster; real-sensor validation is still required",
+ "created_at_utc": "2026-12-02T22:38:16Z",
+ "not_covered_yet": [
+  "Threshold Timing Error (needs the forecast path from stage 08)",
+  "invalid/missing input handling tests (stage 07)",
+  "real sensor data"
+ ]
+}

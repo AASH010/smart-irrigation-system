@@ -1,0 +1,37 @@
+{
+ "algorithm": "gradient_boosting_classic",
+ "feature_set": "B_threshold_margins",
+ "tuned_at_horizon_min": 30,
+ "train_rows": 52789,
+ "grid": [
+  {
+   "params": {
+    "n_estimators": 200,
+    "max_depth": 4,
+    "learning_rate": 0.1,
+    "subsample": 0.7,
+    "min_samples_leaf": 50
+   },
+   "validation_mae": 3.5475,
+   "fit_seconds": 18.2
+  },
+  {
+   "params": {
+    "n_estimators": 200,
+    "max_depth": 6,
+    "learning_rate": 0.1,
+    "subsample": 0.7,
+    "min_samples_leaf": 50
+   },
+   "validation_mae": 3.2897,
+   "fit_seconds": 27.0
+  }
+ ],
+ "best_params": {
+  "n_estimators": 200,
+  "max_depth": 6,
+  "learning_rate": 0.1,
+  "subsample": 0.7,
+  "min_samples_leaf": 50
+ }
+}

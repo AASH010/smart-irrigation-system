@@ -11,14 +11,16 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Awaitable, Callable, Dict, Optional
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Request, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from config import mqtt_config
 from database.database_manager import (
     get_connection,
     get_database_paths,
 )
+from services import health_components
 
 logger = logging.getLogger(__name__)
 
@@ -28,8 +30,9 @@ router = APIRouter()
 # Configuration
 # --------------------------------------------------------------------------- #
 
-MQTT_HOST: str = os.getenv("MQTT_BROKER_HOST", "localhost")
-MQTT_PORT: int = int(os.getenv("MQTT_BROKER_PORT", "1883"))
+# Same variables and defaults as the subscriber and simulators (see config.py).
+MQTT_HOST: str = mqtt_config().host
+MQTT_PORT: int = mqtt_config().port
 
 CHECK_TIMEOUT_SECONDS: float = float(
     os.getenv("HEALTH_CHECK_TIMEOUT", "2.0")
@@ -89,10 +92,24 @@ class ServicesHealth(BaseModel):
     devices: ServiceStatus
 
 
+class ComponentHealth(BaseModel):
+    status: str = Field(..., description="up | degraded | down | unknown")
+    detail: Dict[str, Any] = Field(default_factory=dict)
+    error: Optional[str] = None
+
+
 class HealthResponse(BaseModel):
     status: OverallStatus
     timestamp: str
     services: ServicesHealth
+    components: Optional[Dict[str, ComponentHealth]] = Field(
+        None,
+        description=(
+            "Control-plane components: raw database, subscriber, workers, pump controller, "
+            "actuator, AI, event log, alert scheduler. 'unknown' never degrades the overall "
+            "status; the components only affect it when the control runtime is enabled."
+        ),
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -316,7 +333,7 @@ def _aggregate_status(services: ServicesHealth) -> OverallStatus:
         },
     },
 )
-async def health_check() -> JSONResponse:
+async def health_check(request: Request) -> JSONResponse:
     """Return the aggregated health status of AeroSoil services."""
     try:
         database, mqtt_broker, devices = await asyncio.gather(
@@ -333,10 +350,24 @@ async def health_check() -> JSONResponse:
 
         overall = _aggregate_status(services)
 
+        plane = getattr(request.app.state, "plane", None)
+        components = health_components.collect(plane)
+
+        # Components only count when the control runtime is enabled; with
+        # AEROSOIL_RUNTIME=disabled they are informational.
+        if (
+            plane is not None
+            and plane.role != "disabled"
+            and overall is OverallStatus.HEALTHY
+            and health_components.worst(components) is not None
+        ):
+            overall = OverallStatus.DEGRADED
+
         payload = HealthResponse(
             status=overall,
             timestamp=datetime.now(timezone.utc).isoformat(),
             services=services,
+            components=components,
         )
 
         http_status = (

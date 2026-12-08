@@ -31,5 +31,10 @@ htmlcov/
 /storage/reprocessed/**
 !/storage/reprocessed/.gitkeep
 
+# Application database (settings, commands, events, lineage) and audit fallback
+/storage/app/**
+!/storage/app/.gitkeep
+
 # Temporary local checks
 /tests/temporary/
+ai_dataset_output/

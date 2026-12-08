@@ -11,11 +11,13 @@ from services.validation import validate_telemetry_json
 def valid_payload():
     """Return a valid AeroSoil telemetry payload."""
     return {
+        "schema_version": 2,
         "device_id": "esp32_station_01",
         "timestamp": 1729000000,
         "sensors": {
             "soil_moisture_pct": 45.2,
             "soil_temperature_c": 22.4,
+            "soil_ec_us_cm": 1200.0,
             "soil_ph": 6.8,
             "nitrogen_mg_kg": None,
             "phosphorus_mg_kg": None,

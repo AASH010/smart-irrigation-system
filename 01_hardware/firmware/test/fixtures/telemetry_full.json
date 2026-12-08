@@ -1,0 +1,1 @@
+{"schema_version":2,"device_id":"esp32_station_01","timestamp":1790000000,"sensors":{"soil_moisture_pct":45.5,"soil_temperature_c":24.5,"soil_ec_us_cm":1200,"soil_ph":6.8,"nitrogen_mg_kg":40,"phosphorus_mg_kg":20,"potassium_mg_kg":30},"actuators":{"pump_state":false}}

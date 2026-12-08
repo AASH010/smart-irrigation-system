@@ -1,0 +1,47 @@
+{
+  "model_version": "soil_moisture_forecaster-1.0.0",
+  "algorithm": "random_forest",
+  "feature_set": "B_threshold_margins",
+  "params": {
+    "n_estimators": 100,
+    "min_samples_leaf": 10,
+    "max_features": 1.0,
+    "max_depth": null
+  },
+  "seed": 0,
+  "train_row_stride": 10,
+  "train_rows_used": 52789,
+  "train_rows_available": 526729,
+  "horizons_min": [
+    15,
+    30,
+    60
+  ],
+  "target": "moisture(t+h) - moisture(t)",
+  "trained_on": "train split only",
+  "fit_seconds": {
+    "15": 23.7,
+    "30": 24.7,
+    "60": 25.5
+  },
+  "selection_rule": {
+    "metric": "mean validation MAE over the horizons 15, 30 and 60 minutes (mean over seeds)",
+    "must_beat_persistence": "the 95 % cluster-bootstrap interval of the relative MAE improvement must be above 0 at every horizon",
+    "equivalence_margin": 0.01,
+    "tie_break": "among candidates within 1 % (relative) of the best MAE choose the simplest: feature set A before B, then ridge < gradient boosting < random forest",
+    "test_split": "not used for any selection step"
+  },
+  "selection_result": {
+    "algorithm": "random_forest",
+    "feature_set": "B_threshold_margins",
+    "params": {
+      "n_estimators": 100,
+      "min_samples_leaf": 10,
+      "max_features": 1.0,
+      "max_depth": null
+    },
+    "mean_validation_mae": 3.1975
+  },
+  "created_at_utc": "2026-12-02T22:37:47Z",
+  "reproduce": "python -m soil_moisture_forecaster.train --dataset <dataset-dataset-1.0.0> --version 1.0.0"
+}

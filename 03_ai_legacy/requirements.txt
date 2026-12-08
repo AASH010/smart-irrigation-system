@@ -1,0 +1,5 @@
+# Pinned to the versions the shipped model was trained with (see models/feature_contract.json).
+scikit-learn==1.6.1
+joblib>=1.4
+numpy>=1.26,<3
+pandas>=2.2

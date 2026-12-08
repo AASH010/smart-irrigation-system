@@ -35,11 +35,13 @@ def isolated_storage(tmp_path, monkeypatch):
 @pytest.fixture
 def valid_payload():
     return {
+        "schema_version": 2,
         "device_id": "device-001",
         "timestamp": 1797000000,
         "sensors": {
             "soil_moisture_pct": 45.5,
             "soil_temperature_c": 24.2,
+            "soil_ec_us_cm": 1200.0,
             "soil_ph": 6.5,
             "nitrogen_mg_kg": 20.0,
             "phosphorus_mg_kg": 10.0,

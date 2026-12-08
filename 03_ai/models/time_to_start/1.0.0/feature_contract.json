@@ -1,0 +1,114 @@
+{
+ "task": "time_to_start_threshold",
+ "features": [
+  "soil_moisture_pct",
+  "soil_temperature_c",
+  "moisture_change_5m",
+  "moisture_change_15m",
+  "moisture_rate_5m_pct_per_min",
+  "moisture_rate_15m_pct_per_min",
+  "minutes_since_last_watering",
+  "no_watering_in_history",
+  "pump_state_duration_min",
+  "pump_state_duration_censored",
+  "margin_to_start_pct",
+  "trend_eta_min"
+ ],
+ "inputs": "base telemetry features + moisture_start_pct; margin_to_start_pct and trend_eta_min are derived",
+ "quantile_levels": [
+  0.05,
+  0.1,
+  0.2,
+  0.3,
+  0.4,
+  0.5,
+  0.6,
+  0.7,
+  0.8,
+  0.9,
+  0.95
+ ],
+ "output": "minutes (P10/P50/P90) and calibrated P(reach within 15/30/60 min)",
+ "applicability": "pump OFF and soil_moisture_pct > moisture_start_pct",
+ "training_ranges": {
+  "soil_moisture_pct": [
+   15.1,
+   95.0
+  ],
+  "soil_temperature_c": [
+   4.43,
+   43.4
+  ],
+  "moisture_change_5m": [
+   -8.1,
+   26.0
+  ],
+  "moisture_change_15m": [
+   -18.7,
+   53.7
+  ],
+  "moisture_rate_5m_pct_per_min": [
+   -1.5,
+   4.3213
+  ],
+  "moisture_rate_15m_pct_per_min": [
+   -1.172,
+   3.3633
+  ],
+  "minutes_since_last_watering": [
+   0.9333,
+   475.0333
+  ],
+  "pump_state_duration_min": [
+   0.0,
+   474.9833
+  ],
+  "margin_to_start_pct": [
+   0.09999999999999964,
+   76.9
+  ],
+  "trend_eta_min": [
+   0.08950948800572989,
+   480.0
+  ],
+  "moisture_start_pct": [
+   15.0,
+   55.0
+  ]
+ },
+ "hyperparameters": {
+  "max_iter": 250,
+  "learning_rate": 0.08,
+  "max_leaf_nodes": 31,
+  "min_samples_leaf": 100,
+  "l2_regularization": 1.0,
+  "early_stopping": false,
+  "random_state": 0
+ },
+ "training_data": {
+  "raw_runs": [
+   "raw-matrix2.1-2000exp-seed20260 (train + stage-05 test split experiments)",
+   "raw-noirrigation-600exp-seed20261 (500 experiments)"
+  ],
+  "row_stride": 3,
+  "rows": 191072,
+  "calibration_data": "validation experiments only (300 closed-loop + 100 no_irrigation)"
+ },
+ "model_file": "model.joblib",
+ "model_sha256": "4794910d05319a4f51777f609048b5cf57ef79b4cf95daa60842113721fc5cbc",
+ "model_version": "1.0.0",
+ "training_environment": {
+  "python": "3.12.3",
+  "scikit_learn": "1.9.1",
+  "numpy": "2.5.4",
+  "pandas": "3.0.6",
+  "joblib": "1.6.0"
+ },
+ "data_source": "simulator data (prototype); not field-validated",
+ "cap_min": 240.0,
+ "horizons_min": [
+  15,
+  30,
+  60
+ ]
+}

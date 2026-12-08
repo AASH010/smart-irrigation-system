@@ -1,0 +1,4 @@
+data/datasets/
+work/
+__pycache__/
+*.pyc

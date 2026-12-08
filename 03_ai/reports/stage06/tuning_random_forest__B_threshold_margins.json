@@ -1,0 +1,94 @@
+{
+ "algorithm": "random_forest",
+ "feature_set": "B_threshold_margins",
+ "tuned_at_horizon_min": 30,
+ "train_rows": 52789,
+ "grid": [
+  {
+   "params": {
+    "n_estimators": 100,
+    "min_samples_leaf": 3,
+    "max_features": 0.6,
+    "max_depth": null
+   },
+   "validation_mae": 3.0851,
+   "fit_seconds": 16.9
+  },
+  {
+   "params": {
+    "n_estimators": 100,
+    "min_samples_leaf": 3,
+    "max_features": 1.0,
+    "max_depth": null
+   },
+   "validation_mae": 3.0955,
+   "fit_seconds": 28.7
+  },
+  {
+   "params": {
+    "n_estimators": 100,
+    "min_samples_leaf": 10,
+    "max_features": 0.6,
+    "max_depth": null
+   },
+   "validation_mae": 3.0938,
+   "fit_seconds": 14.6
+  },
+  {
+   "params": {
+    "n_estimators": 100,
+    "min_samples_leaf": 10,
+    "max_features": 1.0,
+    "max_depth": null
+   },
+   "validation_mae": 3.074,
+   "fit_seconds": 24.5
+  },
+  {
+   "params": {
+    "n_estimators": 100,
+    "min_samples_leaf": 30,
+    "max_features": 0.6,
+    "max_depth": null
+   },
+   "validation_mae": 3.1871,
+   "fit_seconds": 12.3
+  },
+  {
+   "params": {
+    "n_estimators": 100,
+    "min_samples_leaf": 30,
+    "max_features": 1.0,
+    "max_depth": null
+   },
+   "validation_mae": 3.132,
+   "fit_seconds": 20.7
+  },
+  {
+   "params": {
+    "n_estimators": 100,
+    "min_samples_leaf": 100,
+    "max_features": 0.6,
+    "max_depth": null
+   },
+   "validation_mae": 3.4105,
+   "fit_seconds": 9.6
+  },
+  {
+   "params": {
+    "n_estimators": 100,
+    "min_samples_leaf": 100,
+    "max_features": 1.0,
+    "max_depth": null
+   },
+   "validation_mae": 3.3073,
+   "fit_seconds": 17.0
+  }
+ ],
+ "best_params": {
+  "n_estimators": 100,
+  "min_samples_leaf": 10,
+  "max_features": 1.0,
+  "max_depth": null
+ }
+}

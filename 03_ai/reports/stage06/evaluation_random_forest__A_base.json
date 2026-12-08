@@ -1,0 +1,290 @@
+{
+ "algorithm": "random_forest",
+ "feature_set": "A_base",
+ "params": {
+  "n_estimators": 100,
+  "min_samples_leaf": 30,
+  "max_features": 0.6,
+  "max_depth": null
+ },
+ "seeds": [
+  0,
+  1
+ ],
+ "train_rows": 52789,
+ "horizons": {
+  "15": {
+   "mae_mean": 4.2237,
+   "mae_std_over_seeds": 0.0021,
+   "seed0": {
+    "mae": 4.2216,
+    "rmse": 6.4202,
+    "bias": -0.0855,
+    "n": 121553
+   },
+   "fit_seconds": 11.1,
+   "vs_persistence": {
+    "relative_improvement": 0.2247,
+    "ci95": [
+     0.2025,
+     0.2459
+    ],
+    "experiments": 300
+   },
+   "by_scenario": {
+    "auto_recommend_off": {
+     "mae": 3.8381,
+     "rmse": 5.867,
+     "bias": -0.04,
+     "n": 24305
+    },
+    "auto_recommend_on": {
+     "mae": 4.0745,
+     "rmse": 6.3058,
+     "bias": -0.1961,
+     "n": 24312
+    },
+    "drying": {
+     "mae": 5.3383,
+     "rmse": 7.4238,
+     "bias": 0.0116,
+     "n": 24320
+    },
+    "normal": {
+     "mae": 3.9638,
+     "rmse": 6.2014,
+     "bias": -0.1162,
+     "n": 24313
+    },
+    "watering": {
+     "mae": 3.8928,
+     "rmse": 6.1915,
+     "bias": -0.0872,
+     "n": 24303
+    }
+   },
+   "by_moisture_band": {
+    "<20": {
+     "mae": 2.8823,
+     "rmse": 5.8052,
+     "bias": 0.1385,
+     "n": 7360
+    },
+    "20-70": {
+     "mae": 4.46,
+     "rmse": 6.592,
+     "bias": -0.0992,
+     "n": 108296
+    },
+    "70-85": {
+     "mae": 1.5374,
+     "rmse": 3.1576,
+     "bias": -0.1383,
+     "n": 5370
+    },
+    ">=85": {
+     "mae": 1.2998,
+     "rmse": 2.3251,
+     "bias": 0.1298,
+     "n": 527
+    }
+   },
+   "by_pump_state": {
+    "0": {
+     "mae": 3.8033,
+     "rmse": 6.1369,
+     "bias": -0.2149,
+     "n": 100581
+    },
+    "1": {
+     "mae": 6.228,
+     "rmse": 7.6343,
+     "bias": 0.535,
+     "n": 20972
+    }
+   }
+  },
+  "30": {
+   "mae_mean": 5.6629,
+   "mae_std_over_seeds": 0.0009,
+   "seed0": {
+    "mae": 5.6637,
+    "rmse": 8.1746,
+    "bias": -0.1434,
+    "n": 121553
+   },
+   "fit_seconds": 11.0,
+   "vs_persistence": {
+    "relative_improvement": 0.1845,
+    "ci95": [
+     0.1597,
+     0.2073
+    ],
+    "experiments": 300
+   },
+   "by_scenario": {
+    "auto_recommend_off": {
+     "mae": 5.0694,
+     "rmse": 7.4113,
+     "bias": 0.0462,
+     "n": 24305
+    },
+    "auto_recommend_on": {
+     "mae": 5.7243,
+     "rmse": 8.356,
+     "bias": -0.5829,
+     "n": 24312
+    },
+    "drying": {
+     "mae": 6.5144,
+     "rmse": 9.0009,
+     "bias": 0.1545,
+     "n": 24320
+    },
+    "normal": {
+     "mae": 5.3657,
+     "rmse": 7.7372,
+     "bias": -0.078,
+     "n": 24313
+    },
+    "watering": {
+     "mae": 5.6441,
+     "rmse": 8.2755,
+     "bias": -0.2568,
+     "n": 24303
+    }
+   },
+   "by_moisture_band": {
+    "<20": {
+     "mae": 3.1308,
+     "rmse": 6.4612,
+     "bias": 0.2203,
+     "n": 7360
+    },
+    "20-70": {
+     "mae": 5.9973,
+     "rmse": 8.413,
+     "bias": -0.1904,
+     "n": 108296
+    },
+    "70-85": {
+     "mae": 2.7523,
+     "rmse": 5.162,
+     "bias": 0.2815,
+     "n": 5370
+    },
+    ">=85": {
+     "mae": 2.1398,
+     "rmse": 3.7231,
+     "bias": 0.108,
+     "n": 527
+    }
+   },
+   "by_pump_state": {
+    "0": {
+     "mae": 5.5281,
+     "rmse": 8.1322,
+     "bias": -0.172,
+     "n": 100581
+    },
+    "1": {
+     "mae": 6.3137,
+     "rmse": 8.3752,
+     "bias": -0.0061,
+     "n": 20972
+    }
+   }
+  },
+  "60": {
+   "mae_mean": 6.7957,
+   "mae_std_over_seeds": 0.0027,
+   "seed0": {
+    "mae": 6.7929,
+    "rmse": 9.6423,
+    "bias": -0.1317,
+    "n": 121553
+   },
+   "fit_seconds": 11.1,
+   "vs_persistence": {
+    "relative_improvement": 0.1593,
+    "ci95": [
+     0.1319,
+     0.1858
+    ],
+    "experiments": 300
+   },
+   "by_scenario": {
+    "auto_recommend_off": {
+     "mae": 6.4606,
+     "rmse": 9.322,
+     "bias": 0.2159,
+     "n": 24305
+    },
+    "auto_recommend_on": {
+     "mae": 6.5229,
+     "rmse": 9.412,
+     "bias": -0.9208,
+     "n": 24312
+    },
+    "drying": {
+     "mae": 7.5019,
+     "rmse": 10.5895,
+     "bias": 0.291,
+     "n": 24320
+    },
+    "normal": {
+     "mae": 6.4412,
+     "rmse": 9.0664,
+     "bias": -0.1023,
+     "n": 24313
+    },
+    "watering": {
+     "mae": 7.0379,
+     "rmse": 9.7491,
+     "bias": -0.1423,
+     "n": 24303
+    }
+   },
+   "by_moisture_band": {
+    "<20": {
+     "mae": 3.2176,
+     "rmse": 6.6164,
+     "bias": -0.0878,
+     "n": 7360
+    },
+    "20-70": {
+     "mae": 7.1503,
+     "rmse": 9.9139,
+     "bias": -0.0981,
+     "n": 108296
+    },
+    "70-85": {
+     "mae": 4.6693,
+     "rmse": 7.4439,
+     "bias": -1.1508,
+     "n": 5370
+    },
+    ">=85": {
+     "mae": 4.9377,
+     "rmse": 8.46,
+     "bias": 2.7259,
+     "n": 527
+    }
+   },
+   "by_pump_state": {
+    "0": {
+     "mae": 6.9448,
+     "rmse": 9.853,
+     "bias": 0.0047,
+     "n": 100581
+    },
+    "1": {
+     "mae": 6.0644,
+     "rmse": 8.5601,
+     "bias": -0.7861,
+     "n": 20972
+    }
+   }
+  }
+ }
+}

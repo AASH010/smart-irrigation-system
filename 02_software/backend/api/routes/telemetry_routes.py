@@ -9,7 +9,12 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from models.telemetry import ActuatorStates, SensorReadings, Telemetry
+from models.telemetry import (
+    SCHEMA_VERSION,
+    ActuatorStates,
+    SensorReadings,
+    Telemetry,
+)
 from repositories.telemetry_repository import (
     get_latest_telemetry,
     get_telemetry_by_device,
@@ -31,6 +36,7 @@ class TelemetryRecord(BaseModel):
 
     id: int
     database_file: str
+    schema_version: int
     device_id: str
     timestamp: int
     sensors: SensorReadings
@@ -45,6 +51,8 @@ class LatestTelemetryResponse(BaseModel):
 class TelemetryHistoryResponse(BaseModel):
     count: int
     limit: int
+    offset: int = 0
+    next_offset: Optional[int] = None
     device_id: Optional[str] = None
     start_time: Optional[datetime] = None
     end_time: Optional[datetime] = None
@@ -56,11 +64,14 @@ def _to_record(row: dict) -> TelemetryRecord:
     try:
         telemetry = Telemetry.model_validate(
             {
+                "schema_version": SCHEMA_VERSION,
                 "device_id": row["device_id"],
                 "timestamp": row["timestamp"],
                 "sensors": {
                     "soil_moisture_pct": row["soil_moisture_pct"],
                     "soil_temperature_c": row["soil_temperature_c"],
+                    # Rows stored before schema v2 have no EC column: null.
+                    "soil_ec_us_cm": row.get("soil_ec_us_cm"),
                     "soil_ph": row["soil_ph"],
                     "nitrogen_mg_kg": row["nitrogen_mg_kg"],
                     "phosphorus_mg_kg": row["phosphorus_mg_kg"],
@@ -102,6 +113,7 @@ def _get_rows(
     device_id: Optional[str],
     start_time: Optional[datetime],
     end_time: Optional[datetime],
+    offset: int = 0,
 ):
     """Read managed telemetry and apply inclusive time filters."""
     start_time = _normalize_datetime(start_time)
@@ -120,15 +132,31 @@ def _get_rows(
             detail="start_time must be earlier than or equal to end_time.",
         )
 
-    # Fetch the full supported history window before filtering by time.
+    # Time filters and paging are applied inside the databases, so a wide or
+    # old date range is no longer limited to the newest MAX_HISTORY_LIMIT rows.
+    query = {}
+
+    if start_ts is not None:
+        query["start_timestamp"] = start_ts
+
+    if end_ts is not None:
+        query["end_timestamp"] = end_ts
+
+    if offset:
+        query["offset"] = offset
+
+    fetch_limit = limit if offset else MAX_HISTORY_LIMIT
+
     if device_id:
         rows = get_telemetry_by_device(
             device_id,
-            limit=MAX_HISTORY_LIMIT,
+            limit=fetch_limit,
+            **query,
         )
     else:
-        rows = get_latest_telemetry(limit=MAX_HISTORY_LIMIT)
+        rows = get_latest_telemetry(limit=fetch_limit, **query)
 
+    # Defensive: keep the inclusive filter even if a repository ignores it.
     filtered = [
         row
         for row in rows
@@ -221,6 +249,12 @@ def telemetry_history(
             "Naive datetimes are interpreted as Africa/Cairo local time."
         ),
     ),
+    offset: int = Query(
+        0,
+        ge=0,
+        le=1_000_000,
+        description="Number of newest matching rows to skip (paging).",
+    ),
 ):
     start_time = _normalize_datetime(start_time)
     end_time = _normalize_datetime(end_time)
@@ -237,12 +271,15 @@ def telemetry_history(
             device_id,
             start_time,
             end_time,
+            offset,
         )
         records = [_to_record(row) for row in rows]
 
         return TelemetryHistoryResponse(
             count=len(records),
             limit=limit,
+            offset=offset,
+            next_offset=offset + limit if len(records) == limit else None,
             device_id=device_id,
             start_time=start_time,
             end_time=end_time,

@@ -1,0 +1,14 @@
+{
+  "_comment": "Single source for the pin numbers shown in wiring/WIRING.md and the diagram. A backend test checks it against firmware/include/config.h.",
+  "esp32_gpio": {
+    "rs485_rx_from_max485_ro": 16,
+    "rs485_tx_to_max485_di": 17,
+    "rs485_de_re": 4,
+    "i2c_sda": 21,
+    "i2c_scl": 22,
+    "relay_in": 25
+  },
+  "relay_active_level": 1,
+  "oled_i2c_address": "0x3C",
+  "modbus": { "baud": 4800, "slave_id": 1 }
+}

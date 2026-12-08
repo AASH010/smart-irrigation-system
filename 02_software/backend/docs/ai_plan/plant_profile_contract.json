@@ -1,0 +1,48 @@
+{
+  "contract": "plant-profile-contract",
+  "contract_version": "1.0",
+  "stage": "02",
+  "status": "approved-for-dataset-production",
+  "notes": [
+    "Roles follow the AI Hybrid Rebuild Master Plan section 4.",
+    "Descriptive fields are metadata only in the first release; nothing in the controller or the AI reads them.",
+    "Threshold fields are inputs to the decision layer and to threshold targets, not model features unless a later test proves them useful."
+  ],
+  "fields": {
+    "profile_id":  {"role": "versioning", "required": false, "default": "default", "kept_for": "tracing versions"},
+    "version":     {"role": "versioning", "required": false, "assigned_by": "backend (new immutable version on every save)"},
+    "source":      {"role": "versioning", "required": false, "allowed": ["default", "user", "ai_suggested"], "default": "user"},
+    "name":        {"role": "label", "required": true, "type": "text", "length": [1, 80]},
+    "plant_type":  {"role": "descriptive_metadata", "required": false, "type": "text", "max_length": 500},
+    "growth_stage": {"role": "descriptive_metadata", "required": false, "type": "text", "max_length": 500},
+    "soil_type":   {"role": "descriptive_metadata", "required": false, "type": "text", "max_length": 500},
+    "growing_context": {"role": "descriptive_metadata", "required": false, "type": "text", "max_length": 500},
+    "notes":       {"role": "descriptive_metadata", "required": false, "type": "text", "max_length": 500},
+    "moisture_start_pct": {"role": "core_threshold", "required": true, "type": "number", "unit": "%", "rule": "0 < value < 100", "used_by": ["decision layer", "time-to-threshold target", "AUTO start"]},
+    "moisture_stop_pct":  {"role": "core_threshold", "required": true, "type": "number", "unit": "%", "rule": "start < value <= 100", "used_by": ["decision layer", "stop recommendation", "AUTO stop"]},
+    "sensor_freshness_s": {"role": "protection_limit", "required": true, "type": "whole seconds", "range": [5, 86400]},
+    "max_runtime_s":      {"role": "protection_limit", "required": true, "type": "whole seconds", "range": [1, 86400]},
+    "min_off_s":          {"role": "protection_limit", "required": true, "type": "whole seconds", "range": [1, 86400]},
+    "daily_cap_s":        {"role": "protection_limit_optional", "required": false, "type": "whole seconds", "range": [1, 86400], "rule": ">= max_runtime_s"},
+    "manual_assist_start_grace_s": {"role": "manual_assist_grace", "required": true, "type": "whole seconds", "range": [1, 86400]},
+    "manual_assist_stop_grace_s":  {"role": "manual_assist_grace", "required": true, "type": "whole seconds", "range": [1, 86400]},
+    "created_at":  {"role": "audit", "assigned_by": "backend"},
+    "created_by":  {"role": "audit", "assigned_by": "backend"}
+  },
+  "ai_general_settings": {
+    "ai_enabled": {
+      "location": "AI general settings (system_settings), NOT in the plant profile",
+      "type": "boolean",
+      "default": true,
+      "meaning": "master switch; off = no predictions, no forecast, no early warning; rule-based control and the actual start/stop notices are unaffected"
+    },
+    "ai_early_warning_enabled": {
+      "location": "AI general settings (system_settings), NOT in the plant profile",
+      "type": "boolean",
+      "default": true,
+      "depends_on": "ai_enabled",
+      "rule": "cannot be changed while ai_enabled is false (HTTP 409 setting_disabled_by_dependency); the stored value is kept and restored when the AI is turned on",
+      "removed_settings": ["ai_forecast_horizon_minutes", "ai_confidence_threshold", "ai_context_features"]
+    }
+  }
+}

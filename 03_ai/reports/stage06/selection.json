@@ -1,0 +1,302 @@
+{
+ "dataset_version": "dataset-1.0.0",
+ "rule": {
+  "metric": "mean validation MAE over the horizons 15, 30 and 60 minutes (mean over seeds)",
+  "must_beat_persistence": "the 95 % cluster-bootstrap interval of the relative MAE improvement must be above 0 at every horizon",
+  "equivalence_margin": 0.01,
+  "tie_break": "among candidates within 1 % (relative) of the best MAE choose the simplest: feature set A before B, then ridge < gradient boosting < random forest",
+  "test_split": "not used for any selection step"
+ },
+ "persistence_validation": {
+  "horizons": {
+   "15": {
+    "mae": 5.4449,
+    "rmse": 7.4964,
+    "bias": 0.5782,
+    "n": 121553
+   },
+   "30": {
+    "mae": 6.9447,
+    "rmse": 9.4774,
+    "bias": 1.097,
+    "n": 121553
+   },
+   "60": {
+    "mae": 8.0804,
+    "rmse": 11.0654,
+    "bias": 2.0197,
+    "n": 121553
+   }
+  },
+  "mae_mean": 6.8233
+ },
+ "candidates": [
+  {
+   "algorithm": "random_forest",
+   "feature_set": "B_threshold_margins",
+   "mean_validation_mae": 3.1975,
+   "beats_persistence_at_every_horizon": true,
+   "params": {
+    "n_estimators": 100,
+    "min_samples_leaf": 10,
+    "max_features": 1.0,
+    "max_depth": null
+   },
+   "mae_by_horizon": {
+    "15": 2.1695,
+    "30": 3.0756,
+    "60": 4.3473
+   },
+   "improvement_vs_persistence": {
+    "15": 0.6014,
+    "30": 0.5574,
+    "60": 0.4617
+   },
+   "seed_std": {
+    "15": 0.0009,
+    "30": 0.0017,
+    "60": 0.0023
+   },
+   "complexity": [
+    1,
+    2
+   ]
+  },
+  {
+   "algorithm": "gradient_boosting",
+   "feature_set": "B_threshold_margins",
+   "mean_validation_mae": 3.2926,
+   "beats_persistence_at_every_horizon": true,
+   "params": {
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 255,
+    "min_samples_leaf": 50,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "mae_by_horizon": {
+    "15": 2.1723,
+    "30": 3.1514,
+    "60": 4.554
+   },
+   "improvement_vs_persistence": {
+    "15": 0.6009,
+    "30": 0.5464,
+    "60": 0.4354
+   },
+   "seed_std": {
+    "15": 0.0005,
+    "30": 0.0041,
+    "60": 0.0097
+   },
+   "complexity": [
+    1,
+    1
+   ]
+  },
+  {
+   "algorithm": "gradient_boosting_classic",
+   "feature_set": "B_threshold_margins",
+   "mean_validation_mae": 3.3896,
+   "beats_persistence_at_every_horizon": true,
+   "params": {
+    "n_estimators": 200,
+    "max_depth": 6,
+    "learning_rate": 0.1,
+    "subsample": 0.7,
+    "min_samples_leaf": 50
+   },
+   "mae_by_horizon": {
+    "15": 2.2551,
+    "30": 3.2897,
+    "60": 4.6239
+   },
+   "improvement_vs_persistence": {
+    "15": 0.5858,
+    "30": 0.5263,
+    "60": 0.4278
+   },
+   "seed_std": {
+    "15": 0.0,
+    "30": 0.0,
+    "60": 0.0
+   },
+   "complexity": [
+    1,
+    1
+   ]
+  },
+  {
+   "algorithm": "random_forest",
+   "feature_set": "A_base",
+   "mean_validation_mae": 5.5608,
+   "beats_persistence_at_every_horizon": true,
+   "params": {
+    "n_estimators": 100,
+    "min_samples_leaf": 30,
+    "max_features": 0.6,
+    "max_depth": null
+   },
+   "mae_by_horizon": {
+    "15": 4.2237,
+    "30": 5.6629,
+    "60": 6.7957
+   },
+   "improvement_vs_persistence": {
+    "15": 0.2247,
+    "30": 0.1845,
+    "60": 0.1593
+   },
+   "seed_std": {
+    "15": 0.0021,
+    "30": 0.0009,
+    "60": 0.0027
+   },
+   "complexity": [
+    0,
+    2
+   ]
+  },
+  {
+   "algorithm": "gradient_boosting",
+   "feature_set": "A_base",
+   "mean_validation_mae": 5.5848,
+   "beats_persistence_at_every_horizon": true,
+   "params": {
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 50,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "mae_by_horizon": {
+    "15": 4.2578,
+    "30": 5.7031,
+    "60": 6.7935
+   },
+   "improvement_vs_persistence": {
+    "15": 0.2197,
+    "30": 0.1788,
+    "60": 0.1599
+   },
+   "seed_std": {
+    "15": 0.0064,
+    "30": 0.0031,
+    "60": 0.0046
+   },
+   "complexity": [
+    0,
+    1
+   ]
+  },
+  {
+   "algorithm": "gradient_boosting_classic",
+   "feature_set": "A_base",
+   "mean_validation_mae": 5.605,
+   "beats_persistence_at_every_horizon": true,
+   "params": {
+    "n_estimators": 200,
+    "max_depth": 6,
+    "learning_rate": 0.1,
+    "subsample": 0.7,
+    "min_samples_leaf": 50
+   },
+   "mae_by_horizon": {
+    "15": 4.2825,
+    "30": 5.7306,
+    "60": 6.8018
+   },
+   "improvement_vs_persistence": {
+    "15": 0.213,
+    "30": 0.1754,
+    "60": 0.158
+   },
+   "seed_std": {
+    "15": 0.0025,
+    "30": 0.0039,
+    "60": 0.0018
+   },
+   "complexity": [
+    0,
+    1
+   ]
+  },
+  {
+   "algorithm": "ridge",
+   "feature_set": "B_threshold_margins",
+   "mean_validation_mae": 6.1515,
+   "beats_persistence_at_every_horizon": true,
+   "params": {
+    "alpha": 100.0
+   },
+   "mae_by_horizon": {
+    "15": 4.8091,
+    "30": 6.2391,
+    "60": 7.4062
+   },
+   "improvement_vs_persistence": {
+    "15": 0.1168,
+    "30": 0.1016,
+    "60": 0.0834
+   },
+   "seed_std": {
+    "15": 0.0,
+    "30": 0.0,
+    "60": 0.0
+   },
+   "complexity": [
+    1,
+    0
+   ]
+  },
+  {
+   "algorithm": "ridge",
+   "feature_set": "A_base",
+   "mean_validation_mae": 6.2286,
+   "beats_persistence_at_every_horizon": true,
+   "params": {
+    "alpha": 100.0
+   },
+   "mae_by_horizon": {
+    "15": 4.8406,
+    "30": 6.3351,
+    "60": 7.51
+   },
+   "improvement_vs_persistence": {
+    "15": 0.111,
+    "30": 0.0878,
+    "60": 0.0706
+   },
+   "seed_std": {
+    "15": 0.0,
+    "30": 0.0,
+    "60": 0.0
+   },
+   "complexity": [
+    0,
+    0
+   ]
+  }
+ ],
+ "best_by_mae": "random_forest / B_threshold_margins",
+ "equivalent_within_margin": [
+  "random_forest / B_threshold_margins"
+ ],
+ "chosen": {
+  "algorithm": "random_forest",
+  "feature_set": "B_threshold_margins",
+  "params": {
+   "n_estimators": 100,
+   "min_samples_leaf": 10,
+   "max_features": 1.0,
+   "max_depth": null
+  },
+  "mean_validation_mae": 3.1975
+ }
+}

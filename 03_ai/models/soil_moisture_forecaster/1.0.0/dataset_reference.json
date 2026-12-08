@@ -1,0 +1,68 @@
+{
+  "dataset_version": "dataset-1.0.0",
+  "prepared_checksums_sha256": {
+    "DATASET_CARD.md": "67cae008467d39fb82d50271ad0e4ec034ec89a37d93ce91d19e08170a7db1aa",
+    "feature_contract.json": "8bba4c06c878d642631b949ab8305b112ae05c526450b329551ccedbcc89cfe4",
+    "preparation_report.json": "da11c7502624acdf24430e0e5b7920e0e29c3f0ef412d2768adc3ec4d79d499c",
+    "splits.json": "6d3c30a504f3fec9a6f388efc8b7be9917abf20dfab2cf8048d698af05988d86",
+    "test.csv": "b00ec3e47b1f5eec6c12f4728a96f48fe1faee3582743a6ae746e9ac8da9121e",
+    "train.csv": "e35ed0c8cedd4891a3f2dd540c96c760edd13932f7fd89337c3872b11c3f72fb",
+    "validation.csv": "7a05496f3ad445bdc0c7b1fcce59e45d3fc912fb645a7ece0dd119416df0b829"
+  },
+  "raw_source": {
+    "checksums_sha256": {
+      "experiments.csv": "3abdefd0b28d465c173ac49fcad0c00204f8a3b7b1d2ced96c81d865a92fe84d",
+      "profiles.json": "8163919918b4f5bc3049baa7d208fc86ade3e182fc92741636198ae12e57243e",
+      "raw_telemetry.csv": "a06f3dee29bfafce206752ca20c8fb3c75fed4ed6be0bdfac476cae83ea6fef1"
+    },
+    "config": {
+      "base_epoch": 1780000000,
+      "device_id": "ai_dataset_sim_01",
+      "duration_min": 480,
+      "experiments_per_scenario": 400,
+      "horizons_min": [
+        15,
+        30,
+        60
+      ],
+      "interval_jitter_s": 2,
+      "lookbacks_min": [
+        5,
+        15
+      ],
+      "noise_model": "measurement",
+      "primary_horizon_min": 30,
+      "scenarios": [
+        "normal",
+        "drying",
+        "watering",
+        "auto_recommend_on",
+        "auto_recommend_off"
+      ],
+      "seed": 20260,
+      "split_seed": 20260,
+      "telemetry_interval_s": 60,
+      "test_fraction": 0.25
+    },
+    "dataset_version": "raw-matrix2.1-2000exp-seed20260",
+    "matrix_checksum": "759c294be961db23209c5fbcb7ea7aefc33dd6d5acc3e7a4ab4af480a17860d3"
+  },
+  "counts": {
+    "clean_readings": 962000,
+    "experiments": 2000,
+    "raw_readings": 962000,
+    "test_samples": 162093,
+    "train_samples": 526729,
+    "validation_samples": 121553
+  },
+  "split": {
+    "experiment_counts": {
+      "test": 400,
+      "train": 1300,
+      "validation": 300
+    },
+    "method": "whole experiments, stratified by scenario in blocks; best of N seeded candidates by experiment-covariate balance (no labels used)",
+    "seed": 20260
+  },
+  "split_seed": 20260
+}

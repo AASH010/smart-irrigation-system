@@ -43,6 +43,7 @@ def _database_values(data):
         sensors["soil_moisture_pct"],
         sensors["soil_temperature_c"],
         sensors["soil_ph"],
+        sensors["soil_ec_us_cm"],
         sensors["nitrogen_mg_kg"],
         sensors["phosphorus_mg_kg"],
         sensors["potassium_mg_kg"],
@@ -62,18 +63,11 @@ def _find_existing_reading(data):
             )
             connection.row_factory = sqlite3.Row
 
+            # SELECT * because databases created before schema v2 have no
+            # soil_ec_us_cm column; a missing column reads as "not available".
             row = connection.execute(
                 """
-                SELECT
-                    device_id,
-                    timestamp,
-                    soil_moisture_pct,
-                    soil_temperature_c,
-                    soil_ph,
-                    nitrogen_mg_kg,
-                    phosphorus_mg_kg,
-                    potassium_mg_kg,
-                    pump_state
+                SELECT *
                 FROM telemetry
                 WHERE device_id = ? AND timestamp = ?
                 LIMIT 1
@@ -109,6 +103,7 @@ def _is_same_reading(existing, data):
         existing["soil_moisture_pct"],
         existing["soil_temperature_c"],
         existing["soil_ph"],
+        existing.get("soil_ec_us_cm"),
         existing["nitrogen_mg_kg"],
         existing["phosphorus_mg_kg"],
         existing["potassium_mg_kg"],
@@ -158,12 +153,13 @@ def save_telemetry(telemetry):
                     soil_moisture_pct,
                     soil_temperature_c,
                     soil_ph,
+                    soil_ec_us_cm,
                     nitrogen_mg_kg,
                     phosphorus_mg_kg,
                     potassium_mg_kg,
                     pump_state
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 _database_values(data),
             )
@@ -261,14 +257,71 @@ def _validate_timestamp(timestamp, name):
         )
 
 
+def _validate_offset(offset):
+    """Ensure offset is a non-negative integer."""
+    if (
+        isinstance(offset, bool)
+        or not isinstance(offset, int)
+        or offset < 0
+    ):
+        raise ValueError("offset must be a non-negative integer.")
+
+
+def find_telemetry_row(device_id, timestamp):
+    """
+    Return the stored row (including ``id`` and ``database_file``) for a
+    device/timestamp pair, or ``None``. Used to link raw messages and
+    lineage records to the primary dataset row.
+    """
+    for database_path in get_database_paths():
+        connection = None
+
+        try:
+            connection = sqlite3.connect(str(database_path), timeout=10)
+            connection.row_factory = sqlite3.Row
+
+            row = connection.execute(
+                """
+                SELECT * FROM telemetry
+                WHERE device_id = ? AND timestamp = ?
+                LIMIT 1
+                """,
+                (device_id, timestamp),
+            ).fetchone()
+
+            if row is not None:
+                record = dict(row)
+                record["database_file"] = database_path.name
+                return record
+
+        except sqlite3.Error as exc:
+            raise RuntimeError(
+                f"Could not check database {database_path.name}: {exc}"
+            ) from exc
+
+        finally:
+            if connection is not None:
+                connection.close()
+
+    return None
+
+
 def _get_filtered_telemetry(
     device_id=None,
     limit=100,
     start_timestamp=None,
     end_timestamp=None,
+    offset=0,
 ):
-    """Read telemetry with optional device and inclusive time filters."""
+    """
+    Read telemetry with optional device and inclusive time filters.
+
+    Filtering, ordering and limiting happen inside each database (not in
+    Python), so the cost does not grow with the amount of stored history.
+    ``offset`` skips that many of the newest matching rows.
+    """
     _validate_limit(limit)
+    _validate_offset(offset)
     _validate_timestamp(start_timestamp, "start_timestamp")
     _validate_timestamp(end_timestamp, "end_timestamp")
 
@@ -305,34 +358,40 @@ def _get_filtered_telemetry(
         else ""
     )
 
+    # Each database returns at most offset + limit of its newest matches;
+    # the global page can never need more than that from any single file.
     rows = _read_from_all_databases(
         f"""
         SELECT *
         FROM telemetry
         {where_clause}
+        ORDER BY timestamp DESC, id DESC
+        LIMIT ?
         """,
-        tuple(params),
+        tuple(params) + (limit + offset,),
     )
 
-    # Merge rows from every managed database before applying the limit.
+    # Merge rows from every managed database before applying the page.
     rows.sort(
         key=lambda row: (row["timestamp"], row["id"]),
         reverse=True,
     )
 
-    return rows[:limit]
+    return rows[offset:offset + limit]
 
 
 def get_latest_telemetry(
     limit=100,
     start_timestamp=None,
     end_timestamp=None,
+    offset=0,
 ):
     """Return latest readings, optionally restricted to a time range."""
     return _get_filtered_telemetry(
         limit=limit,
         start_timestamp=start_timestamp,
         end_timestamp=end_timestamp,
+        offset=offset,
     )
 
 
@@ -341,6 +400,7 @@ def get_telemetry_by_device(
     limit=100,
     start_timestamp=None,
     end_timestamp=None,
+    offset=0,
 ):
     """Return readings for one device, optionally restricted to a time range."""
     return _get_filtered_telemetry(
@@ -348,5 +408,6 @@ def get_telemetry_by_device(
         limit=limit,
         start_timestamp=start_timestamp,
         end_timestamp=end_timestamp,
+        offset=offset,
     )
 

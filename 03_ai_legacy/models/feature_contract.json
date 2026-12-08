@@ -1,0 +1,252 @@
+{
+  "contract_version": 1,
+  "model_name": "watering_knn",
+  "model_file": "watering_knn (1) (1).joblib",
+  "model_sha256": "c5459f8a4b45d06e8a0692659480f44b6be1fb2da651e250c0f63f4e33f4f8a6",
+  "trained_sklearn_version": "1.6.1",
+  "classes": [
+    "OFF",
+    "ON"
+  ],
+  "confidence_semantics": "KNN (k=3) predict_proba of the selected class: only 2/3 or 1.0 are possible. It is a vote share, NOT a calibrated probability.",
+  "features": [
+    {
+      "name": "Soil Moisture",
+      "source": {
+        "type": "sensor",
+        "key": "soil_moisture_pct"
+      },
+      "required": true,
+      "include_in_inference": true,
+      "unit": "percent (assumed)",
+      "verification": "assumed: notebook lists it as an ESP32 sensor; dataset unit not documented",
+      "training_range": [
+        1.0,
+        90.0
+      ],
+      "training_non_null_fraction": 1.0,
+      "note": ""
+    },
+    {
+      "name": "Temperature",
+      "source": {
+        "type": "sensor",
+        "key": "soil_temperature_c"
+      },
+      "required": true,
+      "include_in_inference": true,
+      "unit": "degC (assumed)",
+      "verification": "assumed: notebook lists it as an ESP32 sensor; soil vs air temperature not documented",
+      "training_range": [
+        0.0,
+        45.0
+      ],
+      "training_non_null_fraction": 1.0,
+      "note": ""
+    },
+    {
+      "name": "Soil Humidity",
+      "source": {
+        "type": "context",
+        "key": "soil_humidity"
+      },
+      "required": true,
+      "include_in_inference": true,
+      "unit": "unknown (dataset range 20-70)",
+      "verification": "UNVERIFIED: not in the canonical telemetry contract",
+      "training_range": [
+        20.0,
+        70.0
+      ],
+      "training_non_null_fraction": 1.0,
+      "note": "No backend sensor supplies this. The operator must provide it explicitly (PUT /api/ai/context) or firmware must add it. Held-out accuracy collapses when this and Time are replaced by constants."
+    },
+    {
+      "name": "Time",
+      "source": {
+        "type": "context",
+        "key": "time"
+      },
+      "required": true,
+      "include_in_inference": true,
+      "unit": "unknown (dataset range 0-110)",
+      "verification": "UNVERIFIED: not a clock time in the dataset; semantics unknown",
+      "training_range": [
+        0.0,
+        110.0
+      ],
+      "training_non_null_fraction": 1.0,
+      "note": "Same as Soil Humidity."
+    },
+    {
+      "name": "Air temperature (C)",
+      "source": {
+        "type": "unavailable",
+        "key": null
+      },
+      "required": false,
+      "include_in_inference": false,
+      "unit": "degC",
+      "verification": "no live source",
+      "training_range": [
+        11.22,
+        45.22
+      ],
+      "training_non_null_fraction": 0.24,
+      "note": "Missing in 76% of training rows; imputed by the pipeline."
+    },
+    {
+      "name": "Wind speed (Km/h)",
+      "source": {
+        "type": "unavailable",
+        "key": null
+      },
+      "required": false,
+      "include_in_inference": false,
+      "unit": "km/h",
+      "verification": "no live source",
+      "training_range": [
+        0.0,
+        31.36
+      ],
+      "training_non_null_fraction": 0.24,
+      "note": "Missing in 76% of training rows; imputed by the pipeline."
+    },
+    {
+      "name": "Air humidity (%)",
+      "source": {
+        "type": "unavailable",
+        "key": null
+      },
+      "required": false,
+      "include_in_inference": false,
+      "unit": "percent",
+      "verification": "no live source",
+      "training_range": [
+        0.59,
+        96.0
+      ],
+      "training_non_null_fraction": 0.24,
+      "note": "Missing in 76% of training rows; imputed by the pipeline."
+    },
+    {
+      "name": "Wind gust (Km/h)",
+      "source": {
+        "type": "unavailable",
+        "key": null
+      },
+      "required": false,
+      "include_in_inference": false,
+      "unit": "km/h",
+      "verification": "no live source",
+      "training_range": [
+        0.0,
+        133.33
+      ],
+      "training_non_null_fraction": 0.24,
+      "note": "Missing in 76% of training rows; imputed by the pipeline."
+    },
+    {
+      "name": "Pressure (KPa)",
+      "source": {
+        "type": "unavailable",
+        "key": null
+      },
+      "required": false,
+      "include_in_inference": false,
+      "unit": "kPa",
+      "verification": "no live source",
+      "training_range": [
+        100.5,
+        101.86
+      ],
+      "training_non_null_fraction": 0.24,
+      "note": "Missing in 76% of training rows; imputed by the pipeline."
+    },
+    {
+      "name": "ph",
+      "source": {
+        "type": "sensor",
+        "key": "soil_ph"
+      },
+      "required": false,
+      "include_in_inference": false,
+      "unit": "pH",
+      "verification": "assumed",
+      "training_range": [
+        3.505,
+        9.935
+      ],
+      "training_non_null_fraction": 0.022,
+      "note": "Present in only 2.2% of training rows. Excluded by default so predictions do not change when sensors are added/removed; set include_in_inference to true to use it."
+    },
+    {
+      "name": "rainfall",
+      "source": {
+        "type": "unavailable",
+        "key": null
+      },
+      "required": false,
+      "include_in_inference": false,
+      "unit": "mm (assumed)",
+      "verification": "no live source",
+      "training_range": [
+        20.211,
+        298.56
+      ],
+      "training_non_null_fraction": 0.022,
+      "note": "Present in only 2.2% of training rows."
+    },
+    {
+      "name": "N",
+      "source": {
+        "type": "sensor",
+        "key": "nitrogen_mg_kg"
+      },
+      "required": false,
+      "include_in_inference": false,
+      "unit": "mg/kg (assumed)",
+      "verification": "assumed",
+      "training_range": [
+        0.0,
+        140.0
+      ],
+      "training_non_null_fraction": 0.022,
+      "note": "Present in only 2.2% of training rows. null is NOT zero: it becomes NaN."
+    },
+    {
+      "name": "P",
+      "source": {
+        "type": "sensor",
+        "key": "phosphorus_mg_kg"
+      },
+      "required": false,
+      "include_in_inference": false,
+      "unit": "mg/kg (assumed)",
+      "verification": "assumed",
+      "training_range": [
+        5.0,
+        145.0
+      ],
+      "training_non_null_fraction": 0.022,
+      "note": "Present in only 2.2% of training rows. null is NOT zero: it becomes NaN."
+    },
+    {
+      "name": "K",
+      "source": {
+        "type": "sensor",
+        "key": "potassium_mg_kg"
+      },
+      "required": false,
+      "include_in_inference": false,
+      "unit": "mg/kg (assumed)",
+      "verification": "assumed",
+      "training_range": [
+        5.0,
+        205.0
+      ],
+      "training_non_null_fraction": 0.022,
+      "note": "Present in only 2.2% of training rows. null is NOT zero: it becomes NaN."
+    }
+  ]
+}

@@ -1114,3 +1114,8 @@ The table distinguishes implemented components from behaviors that require execu
 For detailed test instructions, simulator procedures, API verification, and troubleshooting, refer to:
 
 `backend/TESTING_GUIDE.md`
+
+## Control plane (pump control, AUTO/MANUAL, logs)
+
+See `backend/docs/CONTROL_PLANE.md` for the architecture, API summary and the no-hardware run-through, and
+`backend/IMPLEMENTATION_STATUS.md` for the status of every work package.

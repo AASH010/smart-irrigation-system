@@ -20,6 +20,8 @@ from database.raw_database_manager import (
     save_raw_message,
     update_raw_message_status,
 )
+from config import mqtt_config
+from database.app_database import init_app_database
 from models.telemetry import Telemetry
 from repositories.telemetry_repository import (
     TelemetryConflictError,
@@ -27,6 +29,9 @@ from repositories.telemetry_repository import (
 )
 
 
+from services import event_log, heartbeat
+from services import event_types as ET
+from services import lineage as lineage_service
 from services.telemetry_recovery_service import recovery_worker
 
 
@@ -45,14 +50,13 @@ MAX_FILE_SIZE_BYTES = (
 if MAX_FILE_SIZE_BYTES <= 0:
     raise ValueError("INVALID_FILE_MAX_MB must be greater than zero.")
 
-MQTT_BROKER = os.getenv("MQTT_BROKER", "broker.hivemq.com")
-MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
-MQTT_USERNAME = os.getenv("MQTT_USERNAME")
-MQTT_PASSWORD = os.getenv("MQTT_PASSWORD")
-MQTT_TOPIC = os.getenv(
-    "MQTT_TOPIC",
-    "smart-irrigation/telemetry",
-)
+# One shared definition of the MQTT variables (see config.py).
+_MQTT = mqtt_config()
+MQTT_BROKER = _MQTT.host
+MQTT_PORT = _MQTT.port
+MQTT_USERNAME = _MQTT.username
+MQTT_PASSWORD = _MQTT.password
+MQTT_TOPIC = _MQTT.telemetry_topic
 MQTT_CLIENT_ID = os.getenv("MQTT_CLIENT_ID", "nexus-subscriber")
 
 RETRY_DELAY_SECONDS = float(os.getenv("RETRY_DELAY_SECONDS", "5"))
@@ -62,6 +66,17 @@ FILE_LOCK = threading.RLock()
 QUEUE_LOCK = threading.RLock()
 QUEUED_IDS = set()
 STOP_EVENT = threading.Event()
+
+# Called with (telemetry_dict, received_ts) after every NEW valid reading.
+TELEMETRY_OBSERVERS = []
+
+# Lineage identifiers of the message being processed on this thread; they are
+# copied into invalid/ and failed/ JSONL records so later repair or recovery
+# outcomes can be linked back to the original MQTT message.
+_LINEAGE_CONTEXT = threading.local()
+
+_LAST_BEAT = 0.0
+_MESSAGES_SEEN = 0
 
 
 def utc_now() -> str:
@@ -163,6 +178,12 @@ def _queue_key(file_path, line_number, raw_line):
     )
 
 
+def _current_lineage() -> dict:
+    """Lineage ids for the message being processed (only non-null values)."""
+    context = getattr(_LINEAGE_CONTEXT, "value", None) or {}
+    return {key: value for key, value in context.items() if value is not None}
+
+
 def save_invalid_message(raw_payload, topic: str, reason: str):
     """Persist an invalid message and enqueue it for recovery."""
     record = {
@@ -170,6 +191,7 @@ def save_invalid_message(raw_payload, topic: str, reason: str):
         "topic": topic,
         "reason": reason,
         "raw_payload": raw_payload,
+        **_current_lineage(),
     }
 
     file_path, stored_line, record_id = _append_rotating_jsonl(
@@ -203,6 +225,7 @@ def save_failed_message(raw_payload, topic: str, reason: str):
         "reason": reason,
         "attempts": 0,
         "raw_payload": raw_payload,
+        **_current_lineage(),
     }
 
     file_path, _, record_id = _append_rotating_jsonl(
@@ -441,6 +464,11 @@ def on_connect(client, userdata, flags, reason_code, properties):
     """Subscribe to the configured MQTT topic after connecting."""
     if reason_code == 0:
         print(f"[MQTT] Connected to {MQTT_BROKER}:{MQTT_PORT}")
+        event_log.record_event(
+            ET.MQTT_CONNECTED,
+            source_component="subscriber",
+            details={"broker": MQTT_BROKER, "port": MQTT_PORT, "topic": MQTT_TOPIC},
+        )
 
         try:
             result = client.subscribe(MQTT_TOPIC, qos=1)
@@ -478,6 +506,60 @@ def on_disconnect(
 ):
     """Log MQTT disconnections."""
     print(f"[MQTT] Disconnected: {reason_code}")
+    event_log.record_event(
+        ET.MQTT_DISCONNECTED,
+        severity="warning",
+        source_component="subscriber",
+        reason=str(reason_code),
+    )
+
+
+def _beat_subscriber(raw_record_id=None):
+    """Throttled heartbeat so /api/health can see the subscriber is alive."""
+    global _LAST_BEAT, _MESSAGES_SEEN
+
+    _MESSAGES_SEEN += 1
+    now = time.time()
+
+    if now - _LAST_BEAT < 1.0:
+        return
+
+    _LAST_BEAT = now
+    heartbeat.beat(
+        "subscriber",
+        "up",
+        {"messages_seen": _MESSAGES_SEEN, "last_raw_record_id": raw_record_id},
+        now=now,
+    )
+
+
+def _lineage_state(lineage_id, state, reason=None, **kwargs):
+    """Record a lineage transition; never let bookkeeping break ingestion."""
+    try:
+        lineage_service.transition(lineage_id, state, reason=reason, **kwargs)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[LINEAGE] Could not record {state}: {exc}")
+
+
+def register_telemetry_observer(observer):
+    """Call ``observer(telemetry_dict, received_ts)`` after each new valid reading."""
+    if observer not in TELEMETRY_OBSERVERS:
+        TELEMETRY_OBSERVERS.append(observer)
+
+
+def unregister_telemetry_observer(observer):
+    if observer in TELEMETRY_OBSERVERS:
+        TELEMETRY_OBSERVERS.remove(observer)
+
+
+def _notify_observers(telemetry):
+    received_ts = time.time()
+
+    for observer in list(TELEMETRY_OBSERVERS):
+        try:
+            observer(telemetry.model_dump(), received_ts)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[CONTROL] Telemetry observer failed: {type(exc).__name__}: {exc}")
 
 
 def on_message(client, userdata, message):
@@ -496,38 +578,56 @@ def on_message(client, userdata, message):
 
     except Exception as exc:
         print(f"[RAW] CRITICAL: Could not archive incoming message: {exc}")
+        lineage_service.archive_failed(topic, f"{type(exc).__name__}: {exc}")
+
+    # Every message gets an explicit lineage record from this point on.
+    lineage_id = lineage_service.begin(raw_record_id, topic)
+    _LINEAGE_CONTEXT.value = {
+        "raw_record_id": raw_record_id,
+        "lineage_id": lineage_id,
+    }
+    _beat_subscriber(raw_record_id)
+
+    try:
+        _process_message(raw_bytes, topic, raw_record_id, lineage_id)
+    finally:
+        _LINEAGE_CONTEXT.value = {}
+
+
+def _process_message(raw_bytes, topic, raw_record_id, lineage_id):
+    """Decode, parse, validate and store one archived message."""
+    ctx = {"raw_record_id": raw_record_id}
+
+    def queue_invalid(stored, reason):
+        """Store in invalid/ for repair; returns True when queued."""
+        try:
+            save_invalid_message(stored, topic, reason)
+            _update_raw_status(
+                raw_record_id, "invalid", "queued_invalid", reason
+            )
+            _lineage_state(lineage_id, "QUEUED_FOR_REPAIR", reason, **ctx)
+            return True
+
+        except Exception as storage_exc:
+            _update_raw_status(raw_record_id, "invalid", "failed", reason)
+            _lineage_state(
+                lineage_id,
+                "FAILED_NEEDS_ATTENTION",
+                f"{reason}; could not queue for repair: {storage_exc}",
+                **ctx,
+            )
+            print(f"[INVALID] Could not store message: {storage_exc}")
+            return False
 
     # 2. Decode UTF-8.
     try:
         raw_text = raw_bytes.decode("utf-8")
 
     except UnicodeDecodeError as exc:
-        reason = f"Invalid UTF-8: {exc}"
-
-        try:
-            save_invalid_message(
-                raw_bytes.decode("utf-8", errors="replace"),
-                topic,
-                reason,
-            )
-            _update_raw_status(
-                raw_record_id,
-                "invalid",
-                "queued_invalid",
-                reason,
-            )
-
-        except Exception as storage_exc:
-            _update_raw_status(
-                raw_record_id,
-                "invalid",
-                "failed",
-                reason,
-            )
-            print(
-                f"[INVALID] Could not store invalid message: {storage_exc}"
-            )
-
+        queue_invalid(
+            raw_bytes.decode("utf-8", errors="replace"),
+            f"Invalid UTF-8: {exc}",
+        )
         return
 
     # 3. Parse JSON.
@@ -535,64 +635,24 @@ def on_message(client, userdata, message):
         payload = json.loads(raw_text)
 
     except (json.JSONDecodeError, ValueError) as exc:
-        reason = f"Malformed JSON: {exc}"
-
-        try:
-            save_invalid_message(raw_text, topic, reason)
-            _update_raw_status(
-                raw_record_id,
-                "invalid",
-                "queued_invalid",
-                reason,
-            )
-
-        except Exception as storage_exc:
-            _update_raw_status(
-                raw_record_id,
-                "invalid",
-                "failed",
-                reason,
-            )
-            print(
-                f"[INVALID] Could not store malformed JSON: {storage_exc}"
-            )
-
+        queue_invalid(raw_text, f"Malformed JSON: {exc}")
         return
 
     # 4. Validate telemetry structure.
+    _lineage_state(lineage_id, "VALIDATING", **ctx)
     is_valid, validation_reason = validate_telemetry(payload)
 
     if not is_valid:
-        try:
-            save_invalid_message(
-                payload,
-                topic,
-                validation_reason,
-            )
-            _update_raw_status(
-                raw_record_id,
-                "invalid",
-                "queued_invalid",
-                validation_reason,
-            )
-
-        except Exception as storage_exc:
-            _update_raw_status(
-                raw_record_id,
-                "invalid",
-                "failed",
-                validation_reason,
-            )
-            print(
-                f"[INVALID] Could not store invalid telemetry: {storage_exc}"
-            )
-
+        queue_invalid(payload, validation_reason)
         return
 
     # 5. Save valid telemetry.
     try:
         telemetry = Telemetry.model_validate(payload)
         result = save_telemetry(telemetry)
+        device_id = getattr(telemetry, "device_id", "unknown")
+        timestamp = getattr(telemetry, "timestamp", None)
+        ctx.update(device_id=device_id, telemetry_timestamp=timestamp)
 
         if result == "duplicate":
             _update_raw_status(
@@ -600,9 +660,13 @@ def on_message(client, userdata, message):
                 "valid",
                 "duplicate",
             )
+            _lineage_state(
+                lineage_id, "DUPLICATE",
+                "Identical telemetry already exists.", **ctx,
+            )
             print(
                 "[MQTT] Duplicate telemetry ignored: "
-                f"device_id={getattr(telemetry, 'device_id', 'unknown')}"
+                f"device_id={device_id}"
             )
 
         else:
@@ -611,10 +675,20 @@ def on_message(client, userdata, message):
                 "valid",
                 "saved",
             )
+            row_id, database_file = lineage_service.lookup_primary_ref(
+                device_id, timestamp
+            )
+            _lineage_state(
+                lineage_id, "SAVED_TO_DATASET", None,
+                primary_row_id=row_id,
+                primary_database_file=database_file,
+                **ctx,
+            )
             print(
                 "[MQTT] Telemetry saved: "
-                f"device_id={getattr(telemetry, 'device_id', 'unknown')}"
+                f"device_id={device_id}"
             )
+            _notify_observers(telemetry)
 
     except TelemetryConflictError as exc:
         reason = str(exc)
@@ -627,62 +701,74 @@ def on_message(client, userdata, message):
                 "conflict",
                 reason,
             )
+            _lineage_state(lineage_id, "CONFLICT", reason, **ctx)
             print(f"[CONFLICT] Telemetry conflict audited: {reason}")
 
         except Exception as audit_exc:
-            _store_failed_and_update_raw(
+            stored = _store_failed_and_update_raw(
                 raw_record_id,
                 payload,
                 topic,
                 f"Conflict audit failed: {audit_exc}",
             )
+            _lineage_state(
+                lineage_id,
+                "FAILED_RETRYING" if stored else "FAILED_NEEDS_ATTENTION",
+                f"Conflict audit failed: {audit_exc}",
+                **ctx,
+            )
 
     except ValueError as exc:
-        reason = str(exc)
-
-        try:
-            save_invalid_message(payload, topic, reason)
-            _update_raw_status(
-                raw_record_id,
-                "invalid",
-                "queued_invalid",
-                reason,
-            )
-
-        except Exception as storage_exc:
-            _update_raw_status(
-                raw_record_id,
-                "invalid",
-                "failed",
-                reason,
-            )
-            print(f"[INVALID] Could not store message: {storage_exc}")
+        queue_invalid(payload, str(exc))
 
     except (RuntimeError, OSError) as exc:
-        _store_failed_and_update_raw(
+        reason = f"{type(exc).__name__}: {exc}"
+        stored = _store_failed_and_update_raw(
             raw_record_id,
             payload,
             topic,
-            f"{type(exc).__name__}: {exc}",
+            reason,
+        )
+        _lineage_state(
+            lineage_id,
+            "FAILED_RETRYING" if stored else "FAILED_NEEDS_ATTENTION",
+            reason,
+            **ctx,
         )
 
     except Exception as exc:
-        _store_failed_and_update_raw(
+        reason = f"Unexpected error: {type(exc).__name__}: {exc}"
+        stored = _store_failed_and_update_raw(
             raw_record_id,
             payload,
             topic,
-            f"Unexpected error: {type(exc).__name__}: {exc}",
+            reason,
+        )
+        _lineage_state(
+            lineage_id,
+            "FAILED_RETRYING" if stored else "FAILED_NEEDS_ATTENTION",
+            reason,
+            **ctx,
         )
 
 
-def main():
-    """Initialize databases and start the MQTT subscriber."""
-    ensure_directories()
-    initialize_raw_database()
-    initialize_database()
+def _monitor_workers(invalid_worker, failed_worker, lease=None):
+    """Publish worker liveness (and keep the ingestion lease alive)."""
+    while not STOP_EVENT.is_set():
+        if lease is not None:
+            lease.renew()
 
-    start_invalid_processor()
+        for name, worker in (
+            ("invalid_processor", invalid_worker),
+            ("failed_recovery", failed_worker),
+        ):
+            heartbeat.beat(name, "up" if worker.is_alive() else "down")
 
+        STOP_EVENT.wait(10)
+
+
+def build_client():
+    """Create the MQTT client used for telemetry ingestion."""
     client = mqtt.Client(
         callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
         client_id=MQTT_CLIENT_ID,
@@ -694,6 +780,95 @@ def main():
     client.on_connect = on_connect
     client.on_disconnect = on_disconnect
     client.on_message = on_message
+    return client
+
+
+def acquire_ingestion_lease():
+    """
+    Only one process may ingest telemetry. Returns the lease, or None when
+    another live process already holds it.
+    """
+    from services.runtime import Lease
+
+    lease = Lease("ingestion")
+    return lease if lease.acquire() else None
+
+
+def start_ingestion():
+    """
+    Start ingestion in the background (used when embedded in the API process).
+
+    Returns ``(client, lease)`` or ``None`` when another process is already
+    ingesting. Call ``stop_ingestion`` to shut it down.
+    """
+    ensure_directories()
+    initialize_raw_database()
+    initialize_database()
+    init_app_database()
+
+    lease = acquire_ingestion_lease()
+
+    if lease is None:
+        print("[MQTT] Another process is already ingesting telemetry; not starting a second subscriber.")
+        return None
+
+    STOP_EVENT.clear()
+    invalid_worker, failed_worker = start_invalid_processor()
+    threading.Thread(
+        target=_monitor_workers,
+        args=(invalid_worker, failed_worker, lease),
+        name="worker-monitor",
+        daemon=True,
+    ).start()
+
+    client = build_client()
+    client.reconnect_delay_set(min_delay=1, max_delay=30)
+    client.connect_async(MQTT_BROKER, MQTT_PORT, keepalive=60)
+    client.loop_start()
+    return client, lease
+
+
+def stop_ingestion(started):
+    STOP_EVENT.set()
+    client, lease = started
+
+    try:
+        client.disconnect()
+        client.loop_stop()
+    except Exception:
+        pass
+
+    lease.release()
+
+
+def main():
+    """Initialize databases and start the MQTT subscriber."""
+    ensure_directories()
+    initialize_raw_database()
+    initialize_database()
+    init_app_database()
+
+    ingestion_lease = acquire_ingestion_lease()
+
+    if ingestion_lease is None:
+        print("[MQTT] Another process is already ingesting telemetry; exiting.")
+        return
+
+    invalid_worker, failed_worker = start_invalid_processor()
+    threading.Thread(
+        target=_monitor_workers,
+        args=(invalid_worker, failed_worker, ingestion_lease),
+        name="worker-monitor",
+        daemon=True,
+    ).start()
+
+    # Control plane (pump controller, AUTO/MANUAL engine, watchdog). With
+    # AEROSOIL_RUNTIME=disabled this process is ingestion-only.
+    from services.runtime import start_control_plane
+
+    control_plane = start_control_plane(register_observer=register_telemetry_observer)
+
+    client = build_client()
 
     try:
         print(f"[MQTT] Connecting to {MQTT_BROKER}:{MQTT_PORT}...")
@@ -713,6 +888,11 @@ def main():
 
     finally:
         STOP_EVENT.set()
+
+        if control_plane is not None:
+            control_plane.stop()
+
+        ingestion_lease.release()
 
         try:
             client.disconnect()

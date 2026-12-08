@@ -1,0 +1,84 @@
+{
+ "task": "moisture_forecast_pump_stays_off",
+ "features": [
+  "soil_moisture_pct",
+  "soil_temperature_c",
+  "moisture_change_5m",
+  "moisture_change_15m",
+  "moisture_rate_5m_pct_per_min",
+  "moisture_rate_15m_pct_per_min",
+  "minutes_since_last_watering",
+  "no_watering_in_history",
+  "pump_state_duration_min",
+  "pump_state_duration_censored"
+ ],
+ "output": "moisture at +15/+30/+60 minutes assuming the pump stays OFF",
+ "applicability": "pump OFF at prediction time",
+ "training_ranges": {
+  "soil_moisture_pct": [
+   0.0,
+   95.0
+  ],
+  "soil_temperature_c": [
+   4.43,
+   43.4
+  ],
+  "moisture_change_5m": [
+   -8.2,
+   26.0
+  ],
+  "moisture_change_15m": [
+   -18.7,
+   53.7
+  ],
+  "moisture_rate_5m_pct_per_min": [
+   -1.5,
+   4.3213
+  ],
+  "moisture_rate_15m_pct_per_min": [
+   -1.2253,
+   3.3633
+  ],
+  "minutes_since_last_watering": [
+   0.9333,
+   480.0333
+  ],
+  "pump_state_duration_min": [
+   0.0,
+   480.0333
+  ]
+ },
+ "hyperparameters": {
+  "max_iter": 250,
+  "learning_rate": 0.08,
+  "max_leaf_nodes": 31,
+  "min_samples_leaf": 100,
+  "l2_regularization": 1.0,
+  "early_stopping": false,
+  "random_state": 0
+ },
+ "training_data": {
+  "raw_runs": [
+   "raw-matrix2.1-2000exp-seed20260 (pump-OFF windows without a pump start)",
+   "raw-noirrigation-600exp-seed20261"
+  ],
+  "row_stride": 3
+ },
+ "model_file": "model.joblib",
+ "model_sha256": "2f499a29ece80b591cd62010ed0a045531b0b09967f9390749f20558b5d4f8e1",
+ "model_version": "1.0.0",
+ "training_environment": {
+  "python": "3.12.3",
+  "scikit_learn": "1.9.1",
+  "numpy": "2.5.4",
+  "pandas": "3.0.6",
+  "joblib": "1.6.0"
+ },
+ "data_source": "simulator data (prototype); not field-validated",
+ "cap_min": 240.0,
+ "horizons_min": [
+  15,
+  30,
+  60
+ ]
+}

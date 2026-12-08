@@ -1,0 +1,7 @@
+# AeroSoil soil-moisture forecaster (03_ai). The artifact is refused under a different scikit-learn major.minor version.
+scikit-learn==1.9.1
+numpy>=1.26,<3
+pandas>=2.2
+scipy>=1.11
+joblib>=1.4
+pytest>=9.0

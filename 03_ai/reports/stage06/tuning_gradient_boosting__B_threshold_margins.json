@@ -1,0 +1,242 @@
+{
+ "algorithm": "gradient_boosting",
+ "feature_set": "B_threshold_margins",
+ "tuned_at_horizon_min": 30,
+ "train_rows": 526729,
+ "grid": [
+  {
+   "params": {
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 50,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.279,
+   "fit_seconds": 10.8
+  },
+  {
+   "params": {
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 300,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.2506,
+   "fit_seconds": 11.5
+  },
+  {
+   "params": {
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 63,
+    "min_samples_leaf": 50,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.2117,
+   "fit_seconds": 12.5
+  },
+  {
+   "params": {
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 63,
+    "min_samples_leaf": 300,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.1818,
+   "fit_seconds": 14.0
+  },
+  {
+   "params": {
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 127,
+    "min_samples_leaf": 50,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.1611,
+   "fit_seconds": 15.4
+  },
+  {
+   "params": {
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 127,
+    "min_samples_leaf": 300,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.1572,
+   "fit_seconds": 17.4
+  },
+  {
+   "params": {
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 255,
+    "min_samples_leaf": 50,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.1501,
+   "fit_seconds": 18.5
+  },
+  {
+   "params": {
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 255,
+    "min_samples_leaf": 300,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.1612,
+   "fit_seconds": 23.7
+  },
+  {
+   "params": {
+    "learning_rate": 0.1,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 50,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.2292,
+   "fit_seconds": 10.0
+  },
+  {
+   "params": {
+    "learning_rate": 0.1,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 300,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.2179,
+   "fit_seconds": 9.8
+  },
+  {
+   "params": {
+    "learning_rate": 0.1,
+    "max_leaf_nodes": 63,
+    "min_samples_leaf": 50,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.1885,
+   "fit_seconds": 10.8
+  },
+  {
+   "params": {
+    "learning_rate": 0.1,
+    "max_leaf_nodes": 63,
+    "min_samples_leaf": 300,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.1966,
+   "fit_seconds": 11.7
+  },
+  {
+   "params": {
+    "learning_rate": 0.1,
+    "max_leaf_nodes": 127,
+    "min_samples_leaf": 50,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.2023,
+   "fit_seconds": 12.5
+  },
+  {
+   "params": {
+    "learning_rate": 0.1,
+    "max_leaf_nodes": 127,
+    "min_samples_leaf": 300,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.2043,
+   "fit_seconds": 15.8
+  },
+  {
+   "params": {
+    "learning_rate": 0.1,
+    "max_leaf_nodes": 255,
+    "min_samples_leaf": 50,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.2208,
+   "fit_seconds": 16.1
+  },
+  {
+   "params": {
+    "learning_rate": 0.1,
+    "max_leaf_nodes": 255,
+    "min_samples_leaf": 300,
+    "max_iter": 300,
+    "l2_regularization": 1.0,
+    "early_stopping": true,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 15
+   },
+   "validation_mae": 3.2609,
+   "fit_seconds": 22.3
+  }
+ ],
+ "best_params": {
+  "learning_rate": 0.05,
+  "max_leaf_nodes": 255,
+  "min_samples_leaf": 50,
+  "max_iter": 300,
+  "l2_regularization": 1.0,
+  "early_stopping": true,
+  "validation_fraction": 0.1,
+  "n_iter_no_change": 15
+ }
+}

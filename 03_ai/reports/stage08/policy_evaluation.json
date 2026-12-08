@@ -1,0 +1,23 @@
+{
+ "policy": {
+  "soon_horizon_min": 30,
+  "soon_probability": 0.6,
+  "max_interval_width_min": 30.0,
+  "max_interval_width_ratio": 0.5
+ },
+ "samples": 169917,
+ "share_reliable": 0.907,
+ "share_alerting": 0.4494,
+ "sample_level": {
+  "alert_recall_when_threshold_within_30min": 0.9254,
+  "alert_precision_threshold_within_60min": 0.9997,
+  "alert_precision_threshold_within_30min": 0.9807,
+  "false_alarm_share_threshold_not_within_90min": 0.0001
+ },
+ "episode_level": {
+  "episodes": 3672,
+  "episodes_with_any_alert": 0.9997,
+  "episodes_with_lead_time_at_least_10min": 0.844,
+  "median_lead_time_min_when_alerted": 23.98
+ }
+}

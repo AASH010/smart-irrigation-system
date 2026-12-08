@@ -6,5 +6,5 @@
 #define PIN_I2C_SDA             21
 #define PIN_I2C_SCL             22
 #define OLED_I2C_ADDRESS        0x3C
-#define PIN_RELAY_PUMP          26
+#define PIN_RELAY_PUMP          25
 #endif // PINOUT_CONFIG_H

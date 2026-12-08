@@ -157,6 +157,42 @@ def record_reprocessed(
     )
 
 
+def _report_lineage(
+    record: dict[str, Any],
+    state: str,
+    reason: str | None,
+    attempts: int,
+    telemetry: Any = None,
+) -> None:
+    """Best-effort data-lineage update for a recovery outcome (never raises)."""
+    try:
+        from services import lineage
+
+        device_id = getattr(telemetry, "device_id", None)
+        timestamp = getattr(telemetry, "timestamp", None)
+        row_id = database_file = None
+
+        if state == "SAVED_TO_DATASET":
+            row_id, database_file = lineage.lookup_primary_ref(
+                device_id, timestamp
+            )
+
+        lineage.transition(
+            record.get("lineage_id"),
+            state,
+            reason=reason,
+            device_id=device_id,
+            telemetry_timestamp=timestamp,
+            primary_row_id=row_id,
+            primary_database_file=database_file,
+            raw_record_id=record.get("raw_record_id"),
+            component="recovery_worker",
+            details={"attempts": attempts, "recovered": state == "SAVED_TO_DATASET"},
+        )
+    except Exception as exc:  # noqa: BLE001 - lineage must never break recovery
+        print(f"[RECOVERY] Lineage update skipped: {exc}")
+
+
 def _read_jsonl(path: Path) -> list[dict[str, Any]]:
     """
     Read JSON objects while preserving malformed source lines.
@@ -415,6 +451,7 @@ def recover_failed_messages(
                         continue
 
                     summary["invalid"] += 1
+                    _report_lineage(record, "INVALID", str(exc), attempts + 1)
 
                 except TelemetryConflictError as exc:
                     try:
@@ -434,6 +471,7 @@ def recover_failed_messages(
                         continue
 
                     summary["conflicts"] += 1
+                    _report_lineage(record, "CONFLICT", str(exc), attempts + 1)
 
                 except Exception as exc:
                     # Keep the source record if the database or another
@@ -458,6 +496,16 @@ def recover_failed_messages(
                         )
 
                     summary["still_failed"] += 1
+                    _report_lineage(
+                        record,
+                        (
+                            "FAILED_NEEDS_ATTENTION"
+                            if attempts + 1 >= retries_allowed
+                            else "FAILED_RETRYING"
+                        ),
+                        str(exc),
+                        attempts + 1,
+                    )
 
                 else:
                     try:
@@ -485,8 +533,18 @@ def recover_failed_messages(
 
                     if result == "duplicate":
                         summary["duplicates"] += 1
+                        _report_lineage(
+                            record, "DUPLICATE",
+                            "Identical telemetry already exists.",
+                            attempts + 1, telemetry,
+                        )
                     else:
                         summary["recovered"] += 1
+                        _report_lineage(
+                            record, "SAVED_TO_DATASET",
+                            "Recovered after a processing failure.",
+                            attempts + 1, telemetry,
+                        )
 
             # Do not remove the source file unless every record has a
             # durable outcome and no records need to be retained.

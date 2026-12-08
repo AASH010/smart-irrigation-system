@@ -966,3 +966,36 @@ Do not reuse an old pass count as the result of a new run.
 
 **Final status should be based on the latest actual test output, not on the existence of test files or a previous successful run.**
 
+
+# Control-plane tests (added with the control-plane implementation)
+
+All new tests use an isolated in-memory MQTT broker (`services/mqtt_bus.py: InMemoryBroker`), a fake clock
+and a per-test temporary application database (see `tests/conftest.py`). Nothing touches a public broker,
+real hardware, or the repository's `storage/` folders.
+
+```bash
+cd 02_software/backend
+pip install -r requirements.txt pytest httpx jsonschema
+python -m pytest                      # whole suite
+python -m pytest tests/test_pump_controller.py -v
+```
+
+| File | What it proves |
+|---|---|
+| `test_event_log_and_lineage.py` | Append-only log, cursor paging, fallback + replay when the audit DB fails, lineage states |
+| `test_pump_controller.py` | Admission rules, publish-vs-confirmed honesty, idempotency, concurrency, cooldown, daily cap, max runtime, stale sensor, mismatch, emergency stop, retries |
+| `test_ai.py` | Feature contract/order, NPK `null` handling, blocking rules, hash/version refusal, no MQTT in AI code (the shipped-model test runs only on scikit-learn 1.6.x) |
+| `test_decision_engine.py` | AUTO validation, MANUAL advisory-only, alerts + dedup + hysteresis, Manual Assist on/off, mode transitions and readiness |
+| `test_simulator.py` | Canonical payloads, plant dynamics, pump command/ack protocol, every scenario, broker round trip, stuck-pump fault |
+| `test_ingestion_pipeline.py` | Subscriber → lineage/event log for valid/duplicate/conflict/invalid/repair/failed/recovered, raw-archive failure, batch reconciliation |
+| `test_end_to_end.py` | Simulator → broker → subscriber → AI → AUTO/MANUAL/Manual Assist → pump → ack, leases |
+| `test_api_control.py` | Pump, settings/mode, plant profile, alerts, AI, logs, lineage, reprocessed, health, auth |
+| `test_history_pagination.py` | SQL-level date filtering/paging across rotated databases (old ranges are no longer lost) |
+| `test_maintenance.py` | Backup, export, audited pruning |
+| `test_hardware_docs.py` | The circuit documentation (`01_hardware/circuits`) agrees with the firmware's `config.h` (pins, relay level, baud, slave id) |
+| `test_schema_v2.py` | Schema v2 vs. Pydantic model, database migration (EC column), pre-v2 upgrade path, simulator and firmware samples valid against the schema |
+
+Manual end-to-end with a real local broker: see `docs/CONTROL_PLANE.md` ("Running everything with no hardware").
+
+Hardware-in-the-loop validation (ESP32, relay, real sensors) is a separate later milestone: a passing simulator
+is not evidence of physical pump safety or sensor accuracy.

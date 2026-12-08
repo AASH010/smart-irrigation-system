@@ -3,7 +3,8 @@ Automated precision farming and irrigation management system powered by ESP32, e
 ## Repository Architecture
 - `01_hardware/`: Circuit designs, wiring schematics, BOM, and PlatformIO firmware.
 - `02_software/`: Backend API, MQTT broker integration, and web dashboard.
-- `03_ai/`: Datasets, training notebooks, and irrigation predictive models.
+- `03_ai/`: The new soil-moisture forecasting model (training pipeline, versioned model artifacts, evaluation reports). See `03_ai/README.md`.
+- `03_ai_legacy/`: The previous pump ON/OFF KNN classifier, kept unchanged and still used by the backend until the new model is integrated.
 - `docs/`: Academic project reports, milestone presentations, and system design documents.
 ## Pinout Reference (ESP32 Dev Module)
 
