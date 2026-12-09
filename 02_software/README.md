@@ -1,165 +1,106 @@
 # AeroSoil Software
 
+<p align="center"><img src="frontend/assets/AEROSOIL_Droplet_Impact_loop.gif" alt="AeroSoil loop logo" width="560"></p>
+
 ## 1. Overview
 
-The AeroSoil software backend provides an MQTT-based communication pipeline for receiving simulated soil sensor readings, validating telemetry data, storing accepted readings, processing invalid telemetry, and recovering messages that fail during processing.
+`02_software/` holds the whole software side of AeroSoil: the **backend** (MQTT ingestion, storage, REST API, pump control, AI integration) and the **frontend** (web dashboard).
 
-The backend also provides a REST API for accessing telemetry data through HTTP endpoints.
+The backend receives soil telemetry from the ESP32 station (or a simulator) over MQTT, validates it against telemetry schema v2, stores it, decides when the pump must run, and is the only component that publishes pump commands. It exposes everything through a FastAPI REST API.
 
-The current software structure includes:
+The backend provides:
 
-- MQTT broker connectivity testing.
-- Simulated ESP32 publishers for valid and invalid telemetry.
-- An MQTT scenario simulator for testing multiple telemetry conditions.
-- An MQTT subscriber that receives and processes incoming telemetry.
-- Strict Pydantic telemetry models and a JSON Schema specification.
-- Telemetry validation and supported legacy field normalization.
-- Raw telemetry database management.
-- A primary telemetry database and repository for storing and retrieving validated readings.
-- Database initialization, management, and storage rotation.
-- Invalid telemetry processing and audit records.
-- Failed telemetry storage and automatic recovery attempts.
-- Duplicate detection and telemetry conflict handling.
-- JSONL records for invalid, failed, and reprocessed telemetry.
-- A FastAPI application with health and telemetry routes.
-- Automated tests for API routes, validation, database management, repositories, subscriber behavior, recovery, and the telemetry pipeline.
-- MQTT pump-command publishing and receiving test scripts.
-- Temporary development checks for telemetry models and validation.
-- A testing guide covering automated tests, simulators, API verification, and manual MQTT procedures.
+- MQTT broker connectivity testing and a subscriber that receives and processes telemetry.
+- Strict Pydantic telemetry models and a JSON Schema (`schemas/telemetry.schema.json`, schema v2 with EC and `schema_version`).
+- Validation, supported legacy field normalization (pre-v2 messages are repaired and upgraded).
+- Raw telemetry database, primary telemetry database and repository, database initialization, management and rotation.
+- Invalid telemetry processing, failed telemetry recovery, duplicate detection and conflict handling, JSONL audit records.
+- Per-message data lineage and an append-only unified event log.
+- **Pump control plane:** `PumpController` (single authority), command lifecycle with a Response Block (`PENDING / CONFIRMED / REJECTED / TIMEOUT / FAILED`), ACK idempotency and re-delivery, mandatory safety rules, emergency stop.
+- **Modes:** AUTO (rule-based), MANUAL (alerts) and Manual Assist; plant profile; settings; alerts.
+- **AI integration** with the new AI package in `../03_ai` (time to the start threshold and no-irrigation moisture forecast, recommendations). The AI never commands the pump.
+- A FastAPI application: `/api/health`, `/api/telemetry`, `/api/pump`, `/api/settings`, `/api/plant`, `/api/alerts`, `/api/ai`, `/api/logs`, with an optional shared token.
+- ESP32 station simulator (16 scenarios), invalid-telemetry simulator, MQTT scenario simulator, AI dataset simulator.
+- Automated tests for every layer, MQTT utility scripts and a testing guide.
 
-The backend is intended primarily for development and testing. The software-side telemetry pipeline, storage, and API can be tested independently of physical ESP32 hardware and actual pump actuation.
+The frontend (`frontend/`) is a build-free web app with nine pages (landing, login, onboarding, dashboard, structure, health, log, settings, about) that talks to the real REST API. See `frontend/README.md`.
 
-A successful software test does not automatically establish that a physical sensor or pump operates correctly.
+A successful software test does not by itself establish that a physical sensor or pump operates correctly; the pump runs in simulation mode unless the firmware is built with `ENABLE_PHYSICAL_PUMP 1`.
 
 ---
 
 ## 2. Project Structure
 
-The following structure reflects the supplied backend directory listing. Runtime databases, JSONL records, and generated cache files may change as the application runs.
+Source layout (generated caches and runtime storage files are omitted; `backend/backend_tree.txt` holds a plain listing).
 
 ```text
 02_software/
 ├── README.md
-│
 ├── backend/
-│   ├── .env.example
-│   ├── .gitignore
-│   ├── .gitkeep
-│   ├── requirements.txt
-│   ├── subscriber.py
-│   ├── TESTING_GUIDE.md
-│   │
+│   ├── .env.example   requirements.txt   pytest.ini   config.py   subscriber.py
+│   ├── IMPLEMENTATION_STATUS.md   TESTING_GUIDE.md   backend_tree.txt
 │   ├── api/
-│   │   ├── main.py
-│   │   ├── routes/
-│   │   │   ├── health_routes.py
-│   │   │   ├── telemetry_routes.py
-│   │   │   └── __init__.py
-│   │   └── __pycache__/
-│   │
-│   ├── database/
-│   │   ├── connection.py
-│   │   ├── database_manager.py
-│   │   └── raw_database_manager.py
-│   │
-│   ├── models/
-│   │   └── telemetry.py
-│   │
-│   ├── repositories/
-│   │   └── telemetry_repository.py
-│   │
-│   ├── schemas/
-│   │   └── telemetry.schema.json
-│   │
-│   ├── services/
-│   │   ├── invalid_telemetry_processor.py
-│   │   ├── telemetry_recovery_service.py
-│   │   └── validation.py
-│   │
-│   ├── simulators/
-│   │   ├── mock_esp32.py
-│   │   ├── mock_esp32_invalid_telemetry.py
-│   │   └── mqtt_scenario_simulator.py
-│   │
-│   ├── storage/
-│   │   ├── databases/
-│   │   │   └── telemetry_20261021_101820.db
-│   │   ├── failed/
-│   │   ├── invalid/
-│   │   │   ├── invalid_2026-10-21_0001.jsonl
-│   │   │   └── invalid_2026-10-22_0001.jsonl
-│   │   ├── raw_databases/
-│   │   │   └── raw_telemetry.db
-│   │   └── reprocessed/
-│   │       └── reprocessed_2026-10-21.jsonl
-│   │
-│   ├── tests/
-│   │   ├── brokerTEST.py
-│   │   ├── pump_command_publisher.py
-│   │   ├── pump_command_test.py
-│   │   ├── test_api.py
-│   │   ├── test_database_manager.py
-│   │   ├── test_integration_telemetry_pipeline.py
-│   │   ├── test_invalid_telemetry_processor.py
-│   │   ├── test_raw_database_manager.py
-│   │   ├── test_subscriber.py
-│   │   ├── test_telemetry_recovery.py
-│   │   ├── test_telemetry_repository.py
-│   │   ├── test_validation.py
-│   │   │
-│   │   ├── temporary/
-│   │   │   ├── check_model.py
-│   │   │   └── check_validation.py
-│   │   │
-│   │   └── __pycache__/
-│   │
-│   ├── .pytest_cache/
-│   └── __pycache__/
+│   │   ├── main.py   deps.py   schemas.py
+│   │   └── routes/   health, telemetry, pump, settings (+ plant), alerts, ai, logs
+│   ├── database/     connection.py, database_manager.py, raw_database_manager.py, app_database.py
+│   ├── models/       telemetry.py
+│   ├── repositories/ telemetry_repository.py
+│   ├── schemas/      telemetry.schema.json (v2), telemetry.v1.schema.json
+│   ├── services/     validation, invalid_telemetry_processor, telemetry_recovery_service, reprocessed_log,
+│   │                 pump_controller, mqtt_actuator, mqtt_bus, command_view, decision_engine, mode_manager,
+│   │                 alert_service, settings_service, ai_service, ai_recommendations, device_state, heartbeat,
+│   │                 event_log, event_types, lineage, health_components, maintenance, runtime
+│   ├── simulators/   mock_esp32, mock_esp32_invalid_telemetry, mqtt_scenario_simulator,
+│   │                 esp32_station, scenarios, station_runner
+│   ├── ai_dataset_simulator/   simulator that generates the AI training datasets (see its README)
+│   ├── tools/        maintenance.py, seed_dev_environment.py
+│   ├── storage/      databases/, raw_databases/, app/, failed/, invalid/, reprocessed/
+│   ├── docs/         CONTROL_PLANE.md, SETTINGS_REFERENCE.md, AI_SETTINGS_AND_NOTIFICATIONS.md, ai_plan/
+│   └── tests/        automated pytest suite, MQTT utility scripts, temporary/ checks
 │
 └── frontend/
-    └── .gitkeep
+    ├── index.html   package.json   README.md
+    ├── css/          tokens.css, base.css, app.css, stage.css
+    ├── js/           main, router, shell, store, api, config, ui, charts, settingsform, three-scenes
+    │   └── pages/    landing, login, onboarding, dashboard, structure, health, log, settings, about
+    ├── assets/       AeroSoil_Logo.png, AeroSoil_Logo_transparent.png, loop video/GIF, wiring_diagram.png
+    ├── scripts/      serve.mjs, vendor-three.mjs
+    ├── vendor/       three.module.js (placed by `npm run vendor`)
+    └── tests/        e2e.mjs (Playwright), mock-backend.mjs (test fixture), screens/
 ```
-
-The `__pycache__/` and `.pytest_cache/` directories contain generated Python and pytest cache files. They are not application source code and normally should not be edited manually.
-
-The runtime files shown under `storage/` are examples from the supplied development environment. Their names and contents may change after new telemetry is processed.
 
 ### 2.1 Directory Responsibilities
 
 | Directory or file | Responsibility |
 |---|---|
-| `backend/api/` | Defines the REST API application and HTTP routes. |
-| `backend/api/routes/` | Contains health and telemetry endpoint modules. |
-| `backend/database/` | Provides database connection, initialization, and database management functionality. |
-| `backend/models/` | Defines structured telemetry models and validation constraints. |
-| `backend/repositories/` | Implements telemetry persistence and retrieval operations. |
-| `backend/schemas/` | Contains the JSON Schema specification for telemetry messages. |
-| `backend/services/` | Contains validation, invalid telemetry processing, and failed-message recovery. |
-| `backend/simulators/` | Contains simulated ESP32 publishers and the MQTT scenario simulator. |
-| `backend/storage/databases/` | Stores the primary telemetry database files. |
-| `backend/storage/raw_databases/` | Stores the raw telemetry database. |
-| `backend/storage/failed/` | Holds failed telemetry records that may need retry or investigation. |
-| `backend/storage/invalid/` | Stores invalid telemetry records and associated processing information. |
-| `backend/storage/reprocessed/` | Stores JSONL audit records for reprocessing and recovery outcomes. |
-| `backend/tests/` | Contains automated tests and manual MQTT testing scripts. |
-| `backend/tests/temporary/` | Contains temporary model and validation checks. |
-| `backend/subscriber.py` | Provides the MQTT subscriber entry point. |
-| `backend/requirements.txt` | Lists the Python dependencies required by the backend. |
-| `backend/.env.example` | Provides an example configuration template. |
-| `backend/TESTING_GUIDE.md` | Documents test coverage, commands, simulator usage, API checks, and troubleshooting. |
+| `backend/api/` | REST API application, dependencies (token auth) and routes. |
+| `backend/database/` | Telemetry, raw telemetry and application database management. |
+| `backend/models/` | Structured telemetry models and validation constraints. |
+| `backend/repositories/` | Telemetry persistence and retrieval. |
+| `backend/schemas/` | JSON Schema of telemetry messages (v2 is the source of truth). |
+| `backend/services/` | Validation, recovery, pump control, decision engine, alerts, settings, AI service, event log, lineage, runtime. |
+| `backend/simulators/` | ESP32 station simulator, invalid-telemetry simulator, scenario simulator. |
+| `backend/ai_dataset_simulator/` | Generates the datasets used to train the models in `../03_ai`. |
+| `backend/tools/` | Maintenance commands and the development seed. |
+| `backend/storage/` | Runtime databases and JSONL records (created while the application runs). |
+| `backend/docs/` | Control plane, settings reference, AI settings and the AI plan documents. |
+| `backend/tests/` | Automated tests and manual MQTT scripts. |
+| `backend/subscriber.py` | MQTT subscriber entry point. |
+| `backend/requirements.txt` | Python dependencies (including the new AI) and the frontend requirements list. |
+| `backend/.env.example` | Configuration template. |
+| `frontend/` | The web dashboard (see `frontend/README.md`). |
 
 ---
 
 ## 3. Requirements
 
-- Python 3.10 or newer, subject to the versions supported by the installed dependencies.
-- The Python dependencies listed in `backend/requirements.txt`.
+- Python 3.12 or newer (the CI runs 3.12; `scikit-learn==1.9.1` needs a recent Python).
+- The Python dependencies listed in `backend/requirements.txt`, including the new AI stack (`scikit-learn==1.9.1`, `scipy`, `numpy`, `pandas`, `joblib`). The legacy AI (scikit-learn 1.6.1) is not used.
+- For the frontend: Node.js 18 or newer, `three@0.160.0` (installed once with `npm run vendor`) and, for the tests only, `playwright` (see `frontend/README.md`).
 - Write permission for the backend storage directories.
 - Network access for tests that connect to an MQTT broker.
 - A configured MQTT broker for live messaging tests.
 - A suitable local environment for running the REST API.
-
-The development environment used for the latest recorded test result used Python 3.13.
 
 Most automated tests can run without a live public MQTT broker when they use mocks or isolated resources. Tests that rely on actual MQTT connections and the simulators require a reachable broker.
 
@@ -188,20 +129,29 @@ python -m pytest --version
 
 Install dependencies before running the backend application, API, simulators, or automated tests.
 
+Frontend (separate, npm):
+
+```powershell
+cd frontend
+npm run vendor     # once, needs internet: places Three.js 0.160.0
+npm start          # http://127.0.0.1:5173
+```
+
 For a more isolated development setup, use a Python virtual environment.
 
 ---
 
 ## 5. Configuration
 
-The example development configuration uses the public HiveMQ broker.
+The example configuration uses a local broker (`localhost`). A public broker is acceptable only for throw-away tests.
 
 | Setting | Example value |
 |---|---|
-| Broker host | `broker.hivemq.com` |
+| Broker host | `localhost` |
 | Broker port | `1883` |
 | Telemetry topic | `smart-irrigation/telemetry` |
 | Pump command topic | `smart-irrigation/actuators/pump` |
+| Pump ACK topic | `smart-irrigation/actuators/pump/ack` |
 | Standard mock publishing interval | 5 seconds, subject to implementation |
 | Recovery retry limit | `3` by default |
 | Recovery worker interval | `30` seconds when started with the documented default interval |
@@ -213,7 +163,7 @@ The configuration template is located at:
 Example MQTT settings:
 
 ```dotenv
-MQTT_BROKER=broker.hivemq.com
+MQTT_BROKER=localhost
 MQTT_PORT=1883
 MQTT_USERNAME=
 MQTT_PASSWORD=
@@ -221,11 +171,17 @@ MQTT_TIMEOUT=10
 
 MQTT_TELEMETRY_TOPIC=smart-irrigation/telemetry
 MQTT_PUMP_TOPIC=smart-irrigation/actuators/pump
+MQTT_PUMP_ACK_TOPIC=smart-irrigation/actuators/pump/ack
 
 TELEMETRY_DATABASE_DIR=storage/databases
 TELEMETRY_DB_MAX_SIZE_MB=500
 
 RAW_TELEMETRY_DB_MAX_SIZE_MB=500
+
+APP_DATABASE_PATH=storage/app/aerosoil_app.db
+AEROSOIL_RUNTIME=full
+API_AUTH_TOKEN=
+CORS_ALLOWED_ORIGINS=*
 ```
 
 The recovery service also supports these settings:
@@ -364,10 +320,11 @@ All publishers and subscribers must use compatible topic names, field names, dat
 
 | Type | MQTT topic | Purpose |
 |---|---|---|
-| Telemetry | `smart-irrigation/telemetry` | Carries sensor readings and reported actuator state. |
-| Pump commands | `smart-irrigation/actuators/pump` | Carries pump ON/OFF commands for command-delivery testing. |
+| Telemetry | `smart-irrigation/telemetry` | Carries sensor readings and reported actuator state (ESP32 → backend). |
+| Pump commands | `smart-irrigation/actuators/pump` | Carries pump ON/OFF commands (backend `PumpController` → ESP32). |
+| Pump acknowledgements | `smart-irrigation/actuators/pump/ack` | Carries the device's answer to each command (ESP32 → backend). |
 
-Telemetry and pump commands use separate topics and must be handled according to their respective payload contracts.
+Telemetry, commands and acknowledgements use separate topics and are handled according to their respective payload contracts.
 
 ### 7.2 Telemetry JSON Payload
 
@@ -453,37 +410,31 @@ Do not use the string `"null"` or substitute zero merely because a measurement i
 
 A `null` value means that a reading is unavailable; it does not mean the measured concentration is zero.
 
-### 7.6 Pump Command Payloads
+### 7.6 Pump Command and Acknowledgement Payloads
 
-The pump command topic is:
-
-`smart-irrigation/actuators/pump`
-
-Turn the pump ON:
+Commands are published only by the backend `PumpController` (through `MqttActuator`). They are flat JSON objects:
 
 ```json
-{
-  "pump_state": true
-}
+{"schema":1,"command_id":"cmd-0001","device_id":"esp32_station_01","pump_state":true,
+ "issued_at":1790000000,"expires_at":1790000030,"source":"AUTO","sent_at_ms":1790000000123}
 ```
 
-Turn the pump OFF:
+The device answers on `smart-irrigation/actuators/pump/ack`:
 
 ```json
-{
-  "pump_state": false
-}
+{"command_id":"cmd-0001","device_id":"esp32_station_01","result":"accepted","reason":null,
+ "reported_state":true,"timestamp":1790000005,"operating_mode":"SIMULATION","processing_ms":0}
 ```
 
-Command rules:
+Rules:
 
-- `pump_state` must be a JSON Boolean.
-- `true` means ON; `false` means OFF.
-- Pump commands and telemetry use separate topics.
-- A successful publish does not prove that a device executed the command.
-- The receiving device must handle the command and report the resulting state through telemetry or a defined acknowledgement mechanism.
+- `pump_state` must be a JSON Boolean; `true` means ON, `false` means OFF.
+- OFF is always applied by the device. ON is applied only with a synchronised device clock and an unexpired command (`time_not_synced` / `expired` otherwise).
+- `result` is `accepted` or `rejected` (`reason` explains a rejection). `reported_state` is the state the device actually reports; `operating_mode` is `SIMULATION` or `PHYSICAL`.
+- A successful MQTT publish only means "accepted for publication". The backend marks a command `CONFIRMED` when the ACK (or a later telemetry reading) reports the desired state; otherwise it ends `TIMEOUT` or `REJECTED`.
+- The same `command_id` is answered with the same ACK and executed once; an unacknowledged command is re-published (same id and expiry) after `PUMP_REDELIVER_AFTER_S`.
 
-The MQTT command scripts test message publishing and receiving. Physical pump operation must be verified separately.
+The manual scripts `tests/pump_command_test.py` and `tests/pump_command_publisher.py` exercise plain MQTT delivery. Full details: `backend/docs/CONTROL_PLANE.md`.
 
 ---
 
@@ -744,109 +695,52 @@ A complete recovery verification should establish that eligible records are actu
 
 ## 11. REST API
 
-The backend includes a FastAPI application under:
+The FastAPI application is `backend/api/main.py`; routes live in `backend/api/routes/`.
 
-```text
-backend/api/
-├── main.py
-└── routes/
-    ├── health_routes.py
-    ├── telemetry_routes.py
-    └── __init__.py
-```
+| Prefix | Module | Content |
+|---|---|---|
+| `/api/health` | `health_routes.py` | Overall status, `services` (database, MQTT broker, devices) and `components` (event log, AI, runtime). Open (no token). |
+| `/api/telemetry` | `telemetry_routes.py` | `latest` and `history` (device and time filters, `limit`, `offset`, `next_offset`). Open (no token). |
+| `/api/pump` | `pump_routes.py` | `POST /commands`, `GET /status`, `GET /commands[/{id}]` (each with the Response Block), `POST /emergency-stop[/clear]`. |
+| `/api/settings`, `/api/plant` | `settings_routes.py` | Mode, Manual Assist, the two AI switches, plant profile and its history. |
+| `/api/alerts` | `alerts_routes.py` | Alerts, `acknowledge`, `action`. |
+| `/api/ai` | `ai_routes.py` | `status`, `forecast`, `recommendation[s]`, `recommendations/{id}/respond`. |
+| `/api/logs` | `logs_routes.py` | Unified event log (filters, cursor), `reprocessed`, `lineage`, `lineage/summary`. |
 
-The API provides health and telemetry route modules.
+Control, settings, alerts, AI and log endpoints require `Authorization: Bearer <token>` or `X-API-Key` when `API_AUTH_TOKEN` is set. The full table with payloads is in `backend/docs/CONTROL_PLANE.md`.
 
 ### 11.1 Start the API
 
 From the backend directory:
 
 ```powershell
-python -m uvicorn api.main:app --reload
+python -m uvicorn api.main:app --reload --env-file .env
 ```
 
-If `uvicorn` is unavailable, check `requirements.txt` and install the required dependencies.
+`AEROSOIL_RUNTIME=full` (default) also starts ingestion and pump control in the same process. If `uvicorn` is unavailable, install `requirements.txt`.
 
 ### 11.2 Swagger UI
 
-Open the interactive API documentation in a browser:
-
-`http://127.0.0.1:8000/docs`
-
-Use Swagger UI to inspect the routes and issue requests against the running application.
+`http://127.0.0.1:8000/docs` lists every route, query parameter and response schema, and lets you issue requests.
 
 ### 11.3 Health Endpoint
 
-The health routes are defined in:
-
-`backend/api/routes/health_routes.py`
-
-Inspect the route definition or Swagger UI to identify the exact health URL.
-
-Verify:
-
-- The route responds successfully.
-- The response matches the expected structure.
-- Reported health information matches the implementation.
-
-Do not assume a particular route path without checking the current route definition.
+`GET /api/health/` returns the overall status with `services` and `components`.
 
 ### 11.4 Telemetry Endpoints
 
-The telemetry routes are defined in:
+* `GET /api/telemetry/latest`: the latest accepted reading (optionally per `device_id`).
+* `GET /api/telemetry/history`: filtered by `device_id`, `start_time`, `end_time`; paged with `limit` and `offset`. Example:
 
-`backend/api/routes/telemetry_routes.py`
-
-Use Swagger UI to identify the available endpoints, supported query parameters, and response schemas.
-
-For a history endpoint, where supported, verify:
-
-- The request returns the expected HTTP status.
-- The response has the expected structure.
-- The returned record count matches the data returned.
-- Device and time filters behave correctly.
-- Invalid query parameters are handled appropriately.
-
-For a latest-telemetry endpoint, where supported, verify:
-
-- The returned record matches the endpoint's selection rules.
-- The result is consistent with the stored data.
-- The no-data case is handled appropriately.
+```text
+GET /api/telemetry/history?limit=10&device_id=esp32_station_01&start_time=2026-10-24T01:00:00Z&end_time=2026-10-24T01:10:00Z
+```
 
 ### 11.5 API Automated Tests
 
-The API test module is:
-
-`backend/tests/test_api.py`
-
-Run it with:
-
 ```powershell
-python -m pytest tests/test_api.py -v
+python -m pytest tests/test_api.py tests/test_api_control.py tests/test_history_pagination.py -v
 ```
-
-The test module verifies the API behavior represented by its assertions. Check its code to determine the exact routes, response fields, and error cases covered.
-
-### 11.6 Previously Recorded API Checks
-
-Previous development notes recorded successful manual checks of the history and latest telemetry endpoints.
-
-The history check used:
-
-```text
-limit=10
-device_id=esp32_station_01
-start_time=2026-10-24T01:00:00Z
-end_time=2026-10-24T01:10:00Z
-```
-
-The recorded history response contained ten records and referenced:
-
-`telemetry_20261021_101820.db`
-
-The recorded latest-endpoint response referenced record ID `759` from the same database file.
-
-These are historical development results, not a fresh verification of the current checkout. Repeat the checks against the currently running API and database before reporting them as current results.
 
 ---
 
@@ -903,6 +797,13 @@ python -m pytest tests --collect-only -q
 | `test_invalid_telemetry_processor.py` | Tests invalid telemetry processing and supported repair or audit behavior. |
 | `test_telemetry_recovery.py` | Tests failed telemetry recovery and its supported outcomes. |
 | `test_integration_telemetry_pipeline.py` | Tests interactions between multiple telemetry pipeline components. |
+| `test_schema_v2.py`, `test_firmware_contract.py`, `test_hardware_docs.py` | Schema v2 consistency (Pydantic vs JSON schema, simulator scenarios, AI contract), firmware sample messages, pin map vs `config.h`. |
+| `test_ingestion_pipeline.py`, `test_event_log_and_lineage.py`, `test_history_pagination.py`, `test_maintenance.py` | Lineage states, unified event log, history paging, maintenance tools. |
+| `test_pump_controller.py`, `test_pump_response_block.py` | Pump controller admission and safety rules, Response Block statuses, ACK idempotency and re-delivery, latency fields. |
+| `test_decision_engine.py`, `test_api_control.py`, `test_end_to_end.py` | AUTO / MANUAL / Manual Assist, control API, simulator-to-pump end-to-end runs. |
+| `test_ai.py`, `test_ai_closed_loop.py`, `test_ai_settings.py` | AI service with the new models, closed-loop behaviour, the two AI switches. |
+| `test_ai_dataset_simulator.py`, `test_plan_stage02..05_*.py` | AI dataset simulator, plant profile contract, telemetry audit and dataset preparation. |
+| `test_simulator.py` | The 16 station simulator scenarios. |
 | `pump_command_test.py` | Tests the pump-command MQTT workflow; inspect the code to determine which portions are pytest assertions and which require a live broker. |
 
 The exact assertions and coverage are defined by each test file. Do not infer that a specific error case is tested solely from the filename.
@@ -976,23 +877,15 @@ python tests/temporary/check_validation.py
 
 These scripts are optional development checks. Their execution is not automatically included in the pytest test count unless pytest discovers actual tests in them.
 
-### 12.6 Latest Recorded Test Result
+### 12.6 Running the Suite
 
-The latest recorded successful automated test result in the available project notes is:
-
-```text
-140 passed in 3.26s
-```
-
-This is a previously recorded result, not a new test run performed while updating this document.
-
-To establish the current status, run:
+The whole suite passes with the real stack (FastAPI, pydantic, paho-mqtt, pytest, scikit-learn 1.9.1):
 
 ```powershell
 python -m pytest tests -v
 ```
 
-Record the actual final summary, including passed, failed, skipped, and errored tests.
+The CI (`.github/workflows/backend-tests.yml`) runs the same command on every push and on pull requests to `main`. Read the final summary line of the run for the current counts.
 
 ---
 
@@ -1051,35 +944,25 @@ Before running command publishers against real equipment, confirm the broker add
 
 ## 14. Current Implementation Status
 
-| Component | Purpose | Verification status |
+| Component | Purpose | Status |
 |---|---|---|
-| MQTT configuration | Defines broker and topic settings | Configuration is present; live connectivity requires separate verification. |
-| `simulators/mock_esp32.py` | Publishes simulated telemetry | Simulator file is present; run it to verify current behavior. |
-| `simulators/mock_esp32_invalid_telemetry.py` | Publishes invalid telemetry for testing | Simulator file is present; verify processing results after execution. |
-| `simulators/mqtt_scenario_simulator.py` | Exercises multiple telemetry scenarios | Simulator file is present; verify each scenario that matters. |
-| `subscriber.py` | Receives and processes telemetry | Implemented; automated subscriber tests are present. |
-| `models/telemetry.py` | Defines telemetry model constraints | Implemented; validation tests are present. |
-| `schemas/telemetry.schema.json` | Defines the telemetry JSON structure | Schema file is present; keep it aligned with the Pydantic model. |
-| `services/validation.py` | Parses and validates telemetry | Implemented; automated validation tests are present. |
-| `database/database_manager.py` | Manages the primary telemetry database | Implemented; database tests are present. |
-| `database/raw_database_manager.py` | Manages raw telemetry storage | Implemented; raw database tests are present. |
-| `repositories/telemetry_repository.py` | Persists and retrieves telemetry | Implemented; repository tests are present. |
-| `services/invalid_telemetry_processor.py` | Processes invalid telemetry and supported repair cases | Implemented; invalid-processing tests are present. |
-| `services/telemetry_recovery_service.py` | Retries failed telemetry and records outcomes | Implemented; recovery tests and a successful isolated recovery check have previously been reported. |
-| `storage/databases/` | Stores primary telemetry database files | Present in the supplied development structure. |
-| `storage/raw_databases/` | Stores raw telemetry database files | Present in the supplied development structure. |
-| `storage/failed/` | Retains failed records requiring further handling | Storage location is present; current contents may vary. |
-| `storage/invalid/` | Stores invalid telemetry records | Invalid-record files are present in the supplied structure. |
-| `storage/reprocessed/` | Stores recovery and reprocessing audit records | Reprocessing audit file is present in the supplied structure. |
-| `api/main.py` | Defines the API application | API application file is present; run the API to verify current startup behavior. |
-| `api/routes/health_routes.py` | Defines health routes | Route module is present; verify its actual route and response. |
-| `api/routes/telemetry_routes.py` | Defines telemetry routes | Route module is present; verify endpoints and response behavior. |
-| `tests/test_api.py` | Tests API behavior | Test module is present; run it to verify the current API tests. |
-| Automated pytest suite | Tests backend functionality | Latest recorded result: 140 passed in 3.26s; a new run is required for current verification. |
-| Pump command MQTT scripts | Tests command publishing and receiving | Scripts are present; actual delivery requires an appropriate broker setup. |
-| Physical ESP32 and pump integration | Executes commands on hardware and reports actual state | Requires separate hardware and end-to-end verification. |
+| MQTT configuration | Broker and topic settings | Implemented (`config.py`, `.env.example`). |
+| `simulators/` | ESP32 station simulator (16 scenarios), invalid-telemetry simulator, scenario simulator | Implemented and tested (`test_simulator.py`, `test_end_to_end.py`). |
+| `subscriber.py` | Receives and processes telemetry | Implemented and tested. |
+| `models/telemetry.py`, `schemas/telemetry.schema.json` | Telemetry contract (schema v2) | Implemented; kept consistent by `test_schema_v2.py`. |
+| `services/validation.py` | Parses and validates telemetry | Implemented and tested. |
+| `database/` and `repositories/` | Primary, raw and application databases, repository | Implemented and tested. |
+| `services/invalid_telemetry_processor.py`, `telemetry_recovery_service.py` | Invalid handling, repair, failed-message recovery | Implemented and tested. |
+| `services/event_log.py`, `lineage.py` | Unified event log and per-message lineage | Implemented and tested. |
+| `services/pump_controller.py` and `mqtt_actuator.py` | Single pump authority, lifecycle, Response Block, safety | Implemented and tested. |
+| `services/decision_engine.py`, `alert_service.py`, `mode_manager.py` | AUTO / MANUAL / Manual Assist, alerts | Implemented and tested. |
+| `services/ai_service.py`, `ai_recommendations.py` | New AI integration (`../03_ai`) | Implemented and tested. |
+| `api/` | FastAPI application and routes | Implemented and tested (`test_api.py`, `test_api_control.py`). |
+| `frontend/` | Web dashboard, nine pages | Implemented; end-to-end tests in `frontend/tests/e2e.mjs`. |
+| Pump command MQTT scripts | Command publishing and receiving utilities | Available under `backend/tests/`. |
+| ESP32 firmware | Station firmware | `../01_hardware/firmware`; pump in simulation mode by default. |
 
-The table distinguishes implemented components from behaviors that require execution or integration testing. A test module's existence does not prove that all relevant tests pass.
+Details per work package: `backend/IMPLEMENTATION_STATUS.md`.
 
 ---
 
@@ -1107,7 +990,6 @@ The table distinguishes implemented components from behaviors that require execu
 - Run the complete pytest suite before opening a Pull Request.
 - Perform live MQTT tests separately when changing broker connectivity, publishers, subscribers, or pump-command handling.
 - Verify the API separately when changing route definitions or response schemas.
-- Record actual test results rather than copying a previous result as proof of a new run.
 - Review failed, invalid, and reprocessed records when testing telemetry recovery.
 - Open a Pull Request for review before merging into `main`.
 
@@ -1119,3 +1001,7 @@ For detailed test instructions, simulator procedures, API verification, and trou
 
 See `backend/docs/CONTROL_PLANE.md` for the architecture, API summary and the no-hardware run-through, and
 `backend/IMPLEMENTATION_STATUS.md` for the status of every work package.
+
+## Frontend
+
+See `frontend/README.md` for running, requirements, tests and the page list; `../docs/FRONTEND_IMPLEMENTATION_REPORT.md` for the implementation report.

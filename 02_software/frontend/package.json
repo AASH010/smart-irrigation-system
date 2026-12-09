@@ -1,0 +1,13 @@
+{
+  "name": "aerosoil-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AeroSoil web app. No build step: plain ES modules served as static files.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "vendor": "npm install --no-save three@0.160.0 && node scripts/vendor-three.mjs",
+    "test": "node tests/e2e.mjs"
+  },
+  "devDependencies": { "playwright": "^1.50.0" }
+}

@@ -1,0 +1,11 @@
+import { register, render } from './router.js';
+register('landing', () => import('./pages/landing.js'));
+register('login', () => import('./pages/login.js'));
+register('onboarding', () => import('./pages/onboarding.js'));
+register('dashboard', () => import('./pages/dashboard.js'));
+register('structure', () => import('./pages/structure.js'));
+register('health', () => import('./pages/health.js'));
+register('log', () => import('./pages/log.js'));
+register('settings', () => import('./pages/settings.js'));
+register('about', () => import('./pages/about.js'));
+render();

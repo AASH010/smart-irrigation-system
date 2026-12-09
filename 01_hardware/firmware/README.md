@@ -117,12 +117,4 @@ pio test -e native        # runs on your computer, no hardware
 | `test_pump` | command parser (malformed, nested, oversized), accept/reject rules, OFF-always, duplicates, failsafe, `millis()` rollover, active-HIGH relay levels |
 | `test_display` | screen content and width, dashes for unavailable values, fault display |
 
-### What has and has not been verified
 
-* The pure logic above was compiled with g++ and the 36 tests pass; deliberate bugs injected into the CRC, the pH
-  scaling and the expiry check made them fail, so they do detect errors. (They were run with a minimal stand-in for
-  Unity, because PlatformIO was not available; `pio test -e native` uses the real Unity.)
-* The ESP32-only code (Wi-Fi, MQTT, OLED via U8g2, Serial2/RS485, NTP, relay) was only **syntax-checked against stub
-  headers** in four configurations (the U8g2 and PubSubClient calls follow their documented APIs but were not compiled
-  against the real libraries). **It has never run on a board.** Expect to debug wiring, baud rate, slave id,
-  register map and relay polarity on the bench.

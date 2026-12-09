@@ -1,0 +1,27 @@
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--font);color:var(--ink);background:var(--forest);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+h1,h2,h3,h4{margin:0;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.app-light :focus-visible{outline-color:var(--forest-3)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#root{min-height:100%;min-height:100dvh}
+.mono{font-family:var(--mono)}
+/* page transitions: one system (opacity + tiny translate), see motion.js */
+.page-enter{animation:pgIn var(--t-slow) var(--ease-out) both}
+.page-leave{animation:pgOut 180ms var(--ease-out) both}
+@keyframes pgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pgOut{to{opacity:0;transform:translateY(-4px)}}
+@keyframes shake{0%,100%{transform:translateY(0)}20%{transform:translateY(-6px)}45%{transform:translateY(5px)}70%{transform:translateY(-3px)}}
+.shake{animation:shake 360ms var(--ease-out)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;display:inline-block;animation:spin .7s linear infinite;vertical-align:-3px}
+.skeleton{background:linear-gradient(90deg,var(--sage-2),#f1f4e8,var(--sage-2));background-size:200% 100%;animation:sk 1.2s linear infinite;border-radius:6px;min-height:1em}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .skeleton{animation:none}
+}
