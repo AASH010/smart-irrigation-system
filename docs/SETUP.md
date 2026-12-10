@@ -10,6 +10,11 @@ Open Terminal 1 in VS Code and run:
 ``` powershell
 cd "D:\projects\uni.project AeroSoil\AeroSoilMAIN\smart-irrigation-system-git\01_hardware\firmware"
 ```
+### clean
+
+``` powershell
+pio run -t clean
+```
 
 ### Build
 

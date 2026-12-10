@@ -25,7 +25,7 @@
 #define PIN_I2C_SCL       22
 #define PIN_RELAY         25
 #ifndef RELAY_ACTIVE_LEVEL
-#define RELAY_ACTIVE_LEVEL 0   /* This relay module is active-HIGH (HIGH = energised, LOW = off). */
+#define RELAY_ACTIVE_LEVEL 0   /* This relay module is active-LOW */
 #endif
 
 /* ---------------------------------------------------------------- OLED
