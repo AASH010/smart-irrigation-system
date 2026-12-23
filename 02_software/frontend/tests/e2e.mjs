@@ -48,7 +48,28 @@ try {
   ok('dashboard: mode indicator present', (await $('.mode-pill').count()) === 1);
   ok('dashboard: pump controller shows status + SIMULATION badge', (await $('.pump').innerText()).includes('SIMULATION'));
   ok('dashboard: moisture chart renders (svg path)', (await $('svg.chart path.line').count()) === 1);
-  ok('dashboard: AI section shows backend sentence', (await $('.c-ai').innerText()).includes('42 minutes'));
+  ok('dashboard: AI section shows backend sentence', (await $('.c-ai').innerText()).includes('42 min'));
+  // ── AI Assistant card: six sections ──
+  const ai = $('.c-ai'); const aiTxt = async () => (await ai.innerText());
+  ok('AI card: has exactly six numbered sections', (await $('.c-ai .ai-sec').count()) === 6);
+  const titles = (await $('.c-ai .ai-sec h3').allInnerTexts()).map(t => t.replace(/^\d+\s*/, '').trim()); ok('AI card: section titles in the requested order', titles.join('|') === 'Model loading status|Time to start|Watering need probability|Moisture forecast|Recommendation|Data sufficiency', titles.join('|'));
+  let t = await aiTxt(); ok('AI §1: both models listed as Loaded with versions', (t.match(/Loaded/g) || []).length >= 2 && t.includes('v1.0.0') && t.includes('Time-to-start model') && t.includes('Moisture forecast model'));
+  ok('AI §2: median, P10 and P90 minutes shown', /≈ 42/.test(t) && t.includes('30 min') && t.includes('61 min'));
+  ok('AI §3: probabilities for 15/30/60 min (18 / 71 / 96 %)', t.includes('18 %') && t.includes('71 %') && t.includes('96 %') && (await $('.c-ai .prob').count()) === 3);
+  ok('AI §3: early-warning tick drawn on the 30-min row only', (await $('.c-ai .pbar u').count()) === 1);
+  ok('AI §4: moisture forecast at 15/30/60 min with change vs now', (await $('.c-ai .fc').count()) === 3 && t.includes('40.2') && t.includes('36.8') && t.includes('29.1') && t.includes('vs now'));
+  ok('AI §4: forecast at/below start threshold is flagged', (await $('.c-ai .fc.low').count()) === 1);
+  ok('AI §5: type, reason, reason_code and reliability shown', t.includes('Watering required soon') && t.includes('reason_code: start_threshold_expected') && t.includes('Reliability: OK'));
+  ok('AI §6: both models report "Sufficient"', (t.match(/Sufficient/g) || []).length === 2);
+  await ai.scrollIntoViewIfNeeded(); await ai.screenshot({ path: shots + '/05b-ai-card.png' });
+  const ai2 = async (mode) => { await T('set', { aiMode: mode }); await wait(16500); return aiTxt(); };   // AI poll interval is 15 s
+  t = await ai2('insufficient'); ok('AI §6: not enough history → "Not enough history" for both models + explanation', (t.match(/Not enough history/g) || []).length === 2 && t.includes('15 minutes'));
+  ok('AI §2/§3/§4 degrade to explanations (no fake numbers) when history is missing', t.includes('Not applicable') || t.includes('Not enough recent readings') || t.includes('The AI prediction is not available'));
+  t = await ai2('pump'); ok('AI §4: no forecast while the pump runs, with the reason', t.includes('Not produced while the pump is running') && t.includes('Not applicable'));
+  t = await ai2('warn'); ok('AI §6: model warnings are listed', t.includes('outside the training range'));
+  t = await ai2('unloaded'); ok('AI §1: unloaded models show "Not loaded" and the backend reason', (t.match(/Not loaded/g) || []).length >= 2 && t.includes('model_artifact_missing'));
+  await T('set', { aiMode: 'ok', ai: false }); await wait(16500); t = await aiTxt(); ok('AI off: sections explain "The AI is turned off" (no stale numbers)', t.includes('turned off') && !t.includes('≈ 42'));
+  await T('set', { ai: true, aiMode: 'ok' }); await wait(16500);
   await page.screenshot({ path: shots + '/05-dashboard.png' });
   // manual assist icon
   ok('dashboard: assist icon hidden while Manual Assist off', (await $('.assist-ico').count()) === 0);

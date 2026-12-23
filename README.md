@@ -54,7 +54,7 @@ The web dashboard shows everything live and lets the operator switch modes, comm
 * **Controller:** ESP32 DevKit (`esp32dev`), Arduino framework, Wi-Fi + MQTT + NTP.
 * **Soil sensor:** SN-3002-TR-ECTH over RS485 / Modbus RTU through a MAX485 module. Seven values: moisture, temperature, EC, pH, N, P, K.
 * **Display:** 128×32 OLED (SSD1306, I²C `0x3C`, U8g2). Fixed lines show `PUMP: ON|OFF` and `MODE: SIMULATION|PHYSICAL`.
-* **Pump interface:** 1-channel 5 V relay on GPIO25 (active-HIGH). `ENABLE_PHYSICAL_PUMP` selects simulation (`0`, the documented default) or the real relay output (`1`).
+* **Pump interface:** 1-channel 5 V relay on GPIO25 (active-LOW). `ENABLE_PHYSICAL_PUMP` selects simulation (`0`, the documented default) or the real relay output (`1`).
 * **Firmware features:** non-blocking sensor polling, telemetry schema v2, pump command validation, cached ACKs with retry, device failsafe (max ON time), colored `[PUMP]` logs.
 * **Environments:** `esp32dev`, `esp32dev-sim` (fake sensor readings), `native` (host unit tests), `native-physical-label`.
 
@@ -67,7 +67,7 @@ Pin map (ESP32 Dev Module), identical to `firmware/include/config.h`:
 | RS485 direction (DE + RE) | GPIO4 | Digital out | HIGH = transmit, LOW = receive |
 | SSD1306 OLED SDA | GPIO21 | I²C data | `0x3C` |
 | SSD1306 OLED SCL | GPIO22 | I²C clock | |
-| Relay module IN (pump) | GPIO25 | Digital out | 5 V relay, active-HIGH |
+| Relay module IN (pump) | GPIO25 | Digital out | 5 V relay, active-LOW |
 
 Details: `01_hardware/REQUIREMENTS.md`, `01_hardware/firmware/README.md`, `01_hardware/circuits/wiring/WIRING.md`.
 

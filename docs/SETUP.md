@@ -85,7 +85,7 @@ directory is no longer used.
 Open Terminal 4 and run:
 
 ``` powershell
-cd "D:\projects\uni.project AeroSoil\AeroSoilMAIN\smart-irrigation-system-git\02_software\frontend"
+# cd "D:\projects\uni.project AeroSoil\AeroSoilMAIN\smart-irrigation-system-git\02_software\frontend"
 ```
 
 First-time setup only (requires an internet connection once to install
@@ -144,6 +144,45 @@ Every pump-related line starts with `[PUMP][TAG]` and uses ANSI colors
 
 The display always shows the pump state (`PUMP: ON|OFF`) and the
 operating mode (`MODE: SIMULATION|PHYSICAL`).
+
+### Relay / pump bench test (pumpON_OFF)
+
+Use this to test the ESP32, relay and pump on their own, without Mosquitto, the backend or the frontend.
+It replaces the main firmware on the board, so stop the Serial Monitor (Ctrl+C) before uploading.
+
+Build:
+
+``` powershell
+python -m platformio run -e pumpON_OFF
+```
+
+Upload:
+
+``` powershell
+python -m platformio run -e pumpON_OFF -t upload
+```
+
+Serial Monitor (type a command and press Enter):
+
+``` powershell
+python -m platformio device monitor -b 115200 --echo
+```
+
+Commands:
+
+| Command | Action |
+|---|---|
+| `on` | Relay ON (pump runs). Turns OFF by itself after 60 s. |
+| `on 5` | Relay ON for 5 seconds, then OFF automatically. |
+| `off` | Relay OFF (pump stops). |
+| `toggle` | Flip the current state. |
+| `status` | Print the current state. |
+
+When the test is done, flash the normal firmware again:
+
+``` powershell
+python -m platformio run -e esp32dev -t upload
+```
 
 ------------------------------------------------------------------------
 ## 00. Running the ESP32 Simulator

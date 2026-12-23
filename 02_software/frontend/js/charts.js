@@ -1,8 +1,8 @@
 // Tiny SVG chart (no library): moisture line + area, threshold lines, hover tooltip.
 const NS = 'http://www.w3.org/2000/svg';
 const el = (n, a = {}, t) => { const e = document.createElementNS(NS, n); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (t != null) e.textContent = t; return e; };
-export function drawMoisture(rows, thr){
-  const W = 640, H = 300, m = { l: 38, r: 14, t: 14, b: 28 };
+export function drawMoisture(rows, thr, wide = false){
+  const W = wide ? 1100 : 640, H = wide ? 320 : 300, m = { l: 38, r: 14, t: 14, b: 28 };
   const ys = rows.map(r => r.sensors.soil_moisture_pct); let lo = Math.min(...ys, thr ? thr.start : 100), hi = Math.max(...ys, thr ? thr.stop : 0);
   lo = Math.max(0, Math.floor((lo - 5) / 5) * 5); hi = Math.min(100, Math.ceil((hi + 5) / 5) * 5); if (hi - lo < 10) hi = lo + 10;
   const t0 = rows[0].timestamp, t1 = rows[rows.length - 1].timestamp || t0 + 1;

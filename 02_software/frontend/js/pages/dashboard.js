@@ -3,6 +3,7 @@ import { state, subscribe, mode, telemetryStatus, ageSeconds, fmtAge, refresh, c
 import { api } from '../api.js';
 import { buildShell, switchMode } from '../shell.js';
 import { drawMoisture } from '../charts.js';
+import { renderAiCard } from '../ai-card.js';
 
 const SENSORS = [ // names/units come from the backend telemetry schema v2 (api/routes/telemetry_routes.py)
   { k:'soil_moisture_pct', lab:'Soil moisture', unit:'%', d:1 }, { k:'soil_temperature_c', lab:'Soil temperature', unit:'°C', d:1 }, { k:'soil_ec_us_cm', lab:'Electrical conductivity', unit:'µS/cm', d:0 },
@@ -74,34 +75,15 @@ export async function mount(){
     sensCard.replaceChildren(h('h2', { id: 'sens-h' }, h('span', {}, 'Live sensors'), live), state.latest === undefined && !state.latestErr ? h('div', { class: 'skeleton', style: { height: '140px' } }) : h('div', { class: 'sens-grid' }, cells),
       state.latestErr ? h('div', { class: 'note', style: { marginTop: '10px' } }, state.latestErr) : null, !l && !state.latestErr && state.reachable ? h('div', { class: 'note', style: { marginTop: '10px' } }, 'No telemetry has been stored yet. Readings appear here as soon as the ESP32 (or the simulator) publishes.') : null);
   }
-  function paintAI(){
-    const f = state.aiForecast, st = state.aiStatus; const kids = [h('h2', { id: 'ai-h' }, h('span', {}, 'AI assistant'), st ? h('span', { class: 'chip ' + (st.available ? 'lime' : 'mute') }, st.available ? 'Model loaded' : 'Model not loaded') : null)];
-    if (!f && state.aiErr) kids.push(h('div', { class: 'ai-sentence' }, 'AI status unavailable.'), h('div', { class: 'note' }, state.aiErr));
-    else if (!f) kids.push(h('div', { class: 'skeleton', style: { height: '90px', opacity: .3 } }));
-    else if (f.ai_enabled === false) kids.push(h('div', { class: 'ai-sentence' }, 'The AI is turned off.'), h('div', { class: 'note' }, 'Turn it on in Settings → AI. Rule-based Auto and Manual control keep working without it.'));
-    else if (!f.forecast) kids.push(h('div', { class: 'ai-sentence' }, 'No assessment yet.'), h('div', { class: 'note' }, f.message || 'Waiting for enough valid readings.'));
-    else {
-      const rec = f.forecast.recommendation || {}; const tts = rec.time_to_start;
-      kids.push(h('div', { class: 'ai-sentence' }, rec.reason || cap(rec.type)),
-        h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' } }, h('span', { class: 'chip ' + (rec.is_actual_event ? 'lime' : 'mute') }, cap(rec.type)), h('span', { class: 'chip ' + (rec.reliability === 'OK' ? 'ok' : 'warn') }, 'Reliability ' + (rec.reliability || '—'))),
-        tts ? h('dl', { class: 'kvlist', style: { color: 'var(--cream)' } }, h('dt', {}, 'Time to start (median)'), h('dd', {}, Math.round(tts.p50_min) + ' min'), h('dt', {}, 'Range (p10–p90)'), h('dd', {}, Math.round(tts.p10_min) + '–' + Math.round(tts.p90_min) + ' min')) : null,
-        (rec.reliability_notes || []).length ? h('div', { class: 'note' }, rec.reliability_notes.join(' · ')) : null,
-        h('div', { class: 'note', style: { marginTop: '10px' } }, f.forecast.ai_status === 'ok' || !f.forecast.ai_status ? '' : 'AI status: ' + f.forecast.ai_status + (f.forecast.ai_reason ? ' (' + f.forecast.ai_reason + ')' : '')),
-        h('div', { class: 'note' }, (rec.prototype_notice || '')));
-      // AI notifications: same system as backend notifications, shown here (Scenario 4.png)
-      const ai = state.alerts.filter(a => a.category === 'notice' && /^AI_/.test(a.type));
-      ai.forEach(a => kids.push(h('div', { class: 'pop info', style: { marginTop: '10px', animation: 'none', color: 'var(--ink)' } }, h('b', {}, cap(a.type)), h('div', { class: 'note', style: { color: 'var(--ink-2)' } }, a.message || ''))));
-    }
-    aiCard.replaceChildren(...kids);
-  }
+  function paintAI(){ aiCard.replaceChildren(...renderAiCard()); }
   function paintMoist(){
     const hist = state.history.filter(r => r.sensors && r.sensors.soil_moisture_pct != null).slice(-range);
-    const key = hist.length + ':' + (hist.length ? hist[hist.length - 1].timestamp : '') + ':' + range + ':' + (state.profile && state.profile.profile ? state.profile.profile.version : '');
+    const key = (typeof mq !== 'undefined' && mq.matches ? 'w' : 'n') + hist.length + ':' + (hist.length ? hist[hist.length - 1].timestamp : '') + ':' + range + ':' + (state.profile && state.profile.profile ? state.profile.profile.version : '');
     if (key === histKey) return; histKey = key;
     const prof = state.profile && state.profile.profile;
     const seg = h('div', { class: 'seg-t', role: 'group', 'aria-label': 'History length' }, [[25, 'Last 25'], [50, 'Last 50'], [100, 'Last 100']].map(([n, t]) => h('button', { 'aria-pressed': String(range === n), onclick: () => { range = n; histKey = ''; paintMoist(); } }, t)));
     moistCard.replaceChildren(h('h2', { id: 'm-h' }, h('span', {}, 'Soil moisture'), seg),
-      hist.length < 2 ? h('div', { class: 'empty' }, h('div', { class: 'big' }, state.reachable === false ? 'Backend unreachable' : 'Not enough readings yet'), h('div', {}, 'The moisture trend appears after at least two stored readings.')) : drawMoisture(hist, prof ? { start: prof.moisture_start_pct, stop: prof.moisture_stop_pct } : null),
+      hist.length < 2 ? h('div', { class: 'empty' }, h('div', { class: 'big' }, state.reachable === false ? 'Backend unreachable' : 'Not enough readings yet'), h('div', {}, 'The moisture trend appears after at least two stored readings.')) : drawMoisture(hist, prof ? { start: prof.moisture_start_pct, stop: prof.moisture_stop_pct } : null, mq.matches),
       h('div', { class: 'note' }, prof ? 'Dashed lines: start ' + prof.moisture_start_pct + ' % and stop ' + prof.moisture_stop_pct + ' % from the active plant profile.' : 'No plant profile saved — thresholds cannot be drawn.'));
   }
   function paintBanner(){
@@ -109,7 +91,8 @@ export async function mount(){
     else if (state.settings && !state.profile?.complete && state.profile !== undefined) banner.replaceChildren(h('div', { class: 'card alert-warn', style: { marginBottom: '16px' } }, h('b', {}, 'No plant profile yet. '), 'Auto mode and pump ON are refused by the backend until one exists. ', h('a', { href: '#/settings', style: { fontWeight: 600 } }, 'Create it in Settings')));
     else banner.replaceChildren();
   }
+  const mq = matchMedia('(min-width:1181px)'); const onMq = () => { histKey = ''; paintMoist(); }; mq.addEventListener('change', onMq);
   const paint = () => { paintBanner(); paintPump(); paintSensors(); paintAI(); paintMoist(); };
   const unsub = subscribe(paint); paint();
-  return { el: shell.root, name: 'dashboard', destroy(){ unsub(); shell.destroy(); pollTok++; } };
+  return { el: shell.root, name: 'dashboard', destroy(){ mq.removeEventListener('change', onMq); unsub(); shell.destroy(); pollTok++; } };
 }
